@@ -7,7 +7,8 @@ puanlama kuralını baştan sabitlemektir. Planda sayısal sonuç tahmini yoktur
 yalnızca hipotez olarak yazılmıştır.
 
 Kaynak belgeler: *Proje Tanımı* (3 Aralık 2026), *Proje Kararları ve Yol* (4 Aralık 2026),
-*Aşama Rehberi* (4 Aralık 2026). Her bölümün sonunda hangi belgeden geldiği yazılıdır.
+*Aşama Rehberi* (4 Aralık 2026), *Aşama 3 raporu* (`reports/asama-03.md`). Her bölümün
+sonunda hangi belgeden geldiği yazılıdır.
 
 ---
 
@@ -155,23 +156,41 @@ sınırlılıklar bölümüne yazılır.
 | | Pilot | Tam set |
 |---|---|---|
 | Vaka sayısı | 10 (`P01` … `P10`) | 50 (`V001` … `V050`) |
-| Etiket kotası | 4 önce / 3 sonra / 3 belirlenemez | 17 önce / 17 sonra / 16 belirlenemez |
 | Seed | `pilot_seed: 7` | `seed: 42` |
 | Metin sayısı (× 2 dil × 3 koşul) | 60 | 300 |
 | Model çağrısı (× 2 model) | 120 | 600 |
 
 Pilot ve tam set farklı seed'lerle üretilir; pilot vakaları tam sete karışmaz.
 
+**Kişi sayısı × etiket ortak kotası** (tam set; parantez içinde pilot):
+
+| | önce | sonra | belirlenemez | Toplam |
+|---|---|---|---|---|
+| 3 kişi | 6 (1) | 5 (1) | 5 (1) | 16 (3) |
+| 4 kişi | 6 (2) | 6 (1) | 5 (1) | 17 (4) |
+| 5 kişi | 5 (1) | 6 (1) | 6 (1) | 17 (3) |
+| **Toplam** | **17 (4)** | **17 (3)** | **16 (3)** | **50 (10)** |
+
+Her (kişi sayısı, etiket) hücresi ayrı doldurulur. Neden: ayrı etiket ve kişi sayısı
+kotalarıyla 3 kişilik vakaların çoğu "belirlenemez", 4 kişilik vakaların çoğu "önce" çıkıyordu;
+sonuçlarda kişi sayısının etkisiyle etiketin etkisi birbirine karışacaktı. Ortak kota ile iki
+etken birbirinden bağımsız kalır. Kotalar `config.yaml`'da `joint_quotas_full` ve
+`joint_quotas_pilot` olarak durur.
+
 **Vaka kuralları:**
 
 - Her vakada 3–5 kişi; isimler aşağıdaki 10 isimlik listeden rastgele seçilir.
 - Çelişkisiz ipucu üretmek için gizli bir gerçek sıra seçilir; ipuçları bu sıraya uyan
   çiftlerden rastgele alınır. Doğru cevabı yine de her zaman çözücü bulur.
-- İpucu sayısı en az max(2, kişi sayısı − 2), en çok 4.
+- İpucu sayısı en az max(2, kişi sayısı − 2); en çok 4 ve en çok (olası çift sayısı − 1).
+  Soru için en az bir çift boşta kalır; bu yüzden 3 kişilik vakalarda hep 2 ipucu olur.
 - Her kişi en az bir ipucunda geçer.
 - Soru çifti ipuçlarında doğrudan (iki yönde de) geçmez; model en az iki ipucunu birleştirmek
   zorunda kalır.
-- Vaka üretici, etiket kotaları dolana kadar aday üretir.
+- Gereksiz ipucu yoktur: hiçbir ipucu diğer ipuçlarından çıkarılamaz (örneğin A<B ve B<C
+  varken A<C ipucu olarak verilmez). Böylece her ipucu cevaba katkı verir ve belirli cevaplar
+  en az iki adım akıl yürütme gerektirir.
+- Vaka üretici, ortak kotadaki her (kişi sayısı, etiket) hücresi dolana kadar aday üretir.
 
 **İsimler (ayrılma hâli ekli biçimleriyle):** Ali (Ali'den), Burcu (Burcu'dan), Cem (Cem'den),
 Deniz (Deniz'den), Ece (Ece'den), Mert (Mert'ten), Selin (Selin'den), Umut (Umut'tan),
@@ -216,7 +235,8 @@ pilot sonuçlarına bakarak koşul ya da vaka kuralı seçilmez. Pilottan sonra 
 vaka silinmez, değiştirilmez ve yeniden çalıştırma yapılmaz. Bu plan hocaya gösterilmeden tam
 deneye geçilmez.
 
-*Kaynak: Proje Kararları §1 ve §2; Aşama Rehberi Bölüm A, Aşama 3, 5, 7, 8 ve 9.*
+*Kaynak: Proje Kararları §1 ve §2; Aşama Rehberi Bölüm A, Aşama 3, 5, 7, 8 ve 9; ortak kota ve
+gereksiz ipucu kuralı: Aşama 3 raporu (`reports/asama-03.md`).*
 
 ## 8. Boş sonuç tablosu
 
@@ -314,10 +334,7 @@ için iki ipucu (Ali–Cem, Cem–Deniz) birleştirilmelidir.
    ve `config.yaml`'a yazılacak.
 7. **Sayısal hassasiyet:** Pilotta `float16` ile anlamsız cevaplar gelirse `float32`'ye
    geçilecek; bu karar yalnızca pilotta verilir.
-8. **Taslak belge:** Aşama Rehberi'nde adı geçen "Proje Planı: Türkçe Zaman Yapıları Deneyi"
-   taslağı elimizde değildi; bu plan yukarıdaki üç belgeden derlendi. Taslak bulunursa
-   karşılaştırılacak.
-9. **Başlık sayısı:** Rehber "hocanın 8 başlığı" diyor ve 9 kalem sayıyor; "grup" ile
+8. **Başlık sayısı:** Rehber "hocanın 8 başlığı" diyor ve 9 kalem sayıyor; "grup" ile
    "proje ve çalışma başlığı" tek başlıkta (Bölüm 1) birleştirildi.
 
 ## 12. Değişiklik kaydı
