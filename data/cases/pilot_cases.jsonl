@@ -1,0 +1,10 @@
+{"id": "P01", "people": ["Selin", "Ali", "Deniz", "Zeynep", "Ece"], "clues": [["Ece", "Zeynep"], ["Ali", "Selin"], ["Ali", "Ece"], ["Deniz", "Ece"]], "question": ["Ali", "Zeynep"], "answer": "önce"}
+{"id": "P02", "people": ["Zeynep", "Burcu", "Ali"], "clues": [["Ali", "Burcu"], ["Zeynep", "Burcu"]], "question": ["Ali", "Zeynep"], "answer": "belirlenemez"}
+{"id": "P03", "people": ["Selin", "Cem", "Mert", "Burcu", "Deniz"], "clues": [["Selin", "Deniz"], ["Mert", "Deniz"], ["Mert", "Cem"], ["Burcu", "Selin"]], "question": ["Cem", "Selin"], "answer": "belirlenemez"}
+{"id": "P04", "people": ["Deniz", "Umut", "Ali", "Kaan"], "clues": [["Deniz", "Umut"], ["Ali", "Deniz"], ["Kaan", "Deniz"]], "question": ["Ali", "Umut"], "answer": "önce"}
+{"id": "P05", "people": ["Selin", "Umut", "Kaan"], "clues": [["Kaan", "Selin"], ["Selin", "Umut"]], "question": ["Kaan", "Umut"], "answer": "önce"}
+{"id": "P06", "people": ["Kaan", "Zeynep", "Selin", "Umut"], "clues": [["Zeynep", "Kaan"], ["Selin", "Umut"], ["Zeynep", "Selin"]], "question": ["Kaan", "Selin"], "answer": "belirlenemez"}
+{"id": "P07", "people": ["Zeynep", "Umut", "Kaan", "Mert"], "clues": [["Zeynep", "Umut"], ["Kaan", "Mert"], ["Zeynep", "Kaan"], ["Umut", "Mert"]], "question": ["Mert", "Zeynep"], "answer": "sonra"}
+{"id": "P08", "people": ["Cem", "Selin", "Burcu"], "clues": [["Selin", "Cem"], ["Cem", "Burcu"]], "question": ["Burcu", "Selin"], "answer": "sonra"}
+{"id": "P09", "people": ["Mert", "Ece", "Burcu", "Deniz"], "clues": [["Deniz", "Mert"], ["Mert", "Burcu"], ["Ece", "Deniz"]], "question": ["Deniz", "Burcu"], "answer": "önce"}
+{"id": "P10", "people": ["Kaan", "Umut", "Ece", "Selin", "Deniz"], "clues": [["Ece", "Selin"], ["Kaan", "Deniz"], ["Umut", "Deniz"], ["Selin", "Kaan"]], "question": ["Deniz", "Selin"], "answer": "sonra"}
