@@ -1,0 +1,2 @@
+# Colab'daki model kütüphanelerinin sürümleri (torch, transformers, accelerate).
+# Aşama 6'da doldurulur; yerel bilgisayara kurulmaz.

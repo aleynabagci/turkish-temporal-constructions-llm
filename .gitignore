@@ -1,0 +1,13 @@
+# Sanal ortam: her bilgisayarda requirements.txt'den yeniden kurulur
+.venv/
+
+# Python ve Jupyter'in otomatik ürettiği geçici dosyalar
+__pycache__/
+.ipynb_checkpoints/
+
+# Gizli bilgiler (şifre, token) asla repoya girmez; repo public
+.env
+
+# Video dosyaları repoya konmaz (YouTube'a yüklenir)
+*.mp4
+*.mov

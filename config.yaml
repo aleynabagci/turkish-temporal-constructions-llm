@@ -1,0 +1,19 @@
+# Türkçe Zaman Yapıları – ortak sabitler.
+# Sabitler koda yazılmaz, buradan okunur (Kural A-5).
+# Diğer bölümler (names, labels, cases, prompts, models, generation) ilgili aşamalarda eklenir.
+
+# Rastgelelik: tam set ve pilot ayrı seed kullanır, böylece pilot vakaları teste karışmaz.
+seed: 42
+pilot_seed: 7
+
+# Klasör yolları (repo köküne göre)
+paths:
+  src: src
+  notebooks: notebooks
+  tests: tests
+  cases: data/cases
+  prompts: data/prompts
+  responses: data/responses
+  scored: data/scored
+  reports: reports
+  figures: figures
