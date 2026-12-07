@@ -205,3 +205,171 @@ satırlık tablosu `false` iken birebir tutuyor).
 - `pilot_scored.jsonl` Rehber'in kuralıyla yazılmıştı ve değiştirilmedi; `05_pilot.ipynb` yeniden
   çalıştırılırsa yeni kural kullanılır (o dosya yeniden yazılmamalı ya da kural `false` yapılmalı).
 - Pilot 2 iki kuralla da puanlanıp karşılaştırılacak.
+
+## Pilot 2 sonuçları
+
+**Notebook:** `notebooks/05_pilot.ipynb` → "Pilot 2" bölümü (kendi kurulum hücresiyle bağımsız çalışır; Pilot 1
+hücreleri ve çıktıları değiştirilmedi) · **Çıktı:** `data/scored/pilot2_scored.jsonl` (180 satır, **yeni** kuralla)
+
+> Pilot sonuçları **bulgu değildir** (10 vaka). Bu bölüm karar vermez.
+
+### Ne yapıldı
+
+- 180 ham cevap (10 vaka × 3 koşul × 2 dil × 3 model: Kumru-2B, Qwen2.5-3B-Instruct, Qwen2.5-7B-Instruct
+  4-bit) okundu; her kaydın `user` ve `gold` alanının `pilot2_prompts.jsonl` ile aynı olduğu kontrol edildi.
+- **Yeni kural** (`score_file`, `label_at_start: true`: etiket, baştaki "Cevap:"/"Answer:" atlandıktan sonra
+  ilk kelime) ile puanlandı ve dosyaya yazıldı. Ham cevaplar değişmedi (notebookta kontrol ediliyor).
+- Karşılaştırma için **eski kural** (cevapta tam olarak bir farklı etiket, yeri önemsiz) notebookta küçük bir
+  yardımcı fonksiyon olarak yazıldı; `src/scoring.score`'un `label_at_start: false` sonucuyla 180 cevapta aynı.
+  Eski kural dosyaya yazılmadı.
+- Pilot 2 kullanıcı mesajı üç satırdır (ipuçları ⏎ soru ⏎ cevap satırı); ipucu cümlelerini ayıran satır Pilot 2
+  bölümünde üç parçaya göre yazıldı, Pilot 1 hücresine dokunulmadı.
+- İki kuralın farklı karar verdiği cevap: **18/180** (Kumru 17, Qwen-3B 1, Qwen-7B 0).
+- Hiçbir cevap "Cevap:"/"Answer:" ile başlamıyor; önek atlama Pilot 2'de hiçbir cevabı etkilemedi.
+
+Not: `config.yaml`'a `qwen7b` eklendiği ve `label_at_start: true` olduğu için Pilot 1 hücreleri bugün yeniden
+çalıştırılırsa `pilot_qwen7b.jsonl` bulunamaz; ayrıca `pilot_scored.jsonl` yeni kuralla yeniden yazılırdı.
+Pilot 1 hücreleri yeniden çalıştırılmamalı.
+
+### Doğru sayısı ve geçersiz cevaplar (model × dil × koşul; her hücre **yeni / eski**)
+
+| Model | Dil | A doğru | B doğru | C doğru | A geç. | B geç. | C geç. |
+|---|---|---|---|---|---|---|---|
+| Kumru | tr | 3 / 4 | 1 / 3 | 3 / 4 | 2 / 0 | 4 / 1 | 1 / 0 |
+| Kumru | en | 0 / 4 | 3 / 4 | 4 / 4 | 10 / 0 | 3 / 2 | 0 / 0 |
+| Qwen-3B | tr | 2 / 2 | 4 / 5 | 4 / 4 | 2 / 2 | 3 / 2 | 4 / 4 |
+| Qwen-3B | en | 3 / 3 | 3 / 3 | 3 / 3 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Qwen-7B | tr | 7 / 7 | 6 / 6 | 4 / 4 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Qwen-7B | en | 8 / 8 | 4 / 4 | 7 / 7 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+### Geçersiz cevap oranı (model × dil)
+
+| Model | Dil | Yeni kural | Eski kural | a: > %20 (yeni / eski) |
+|---|---|---|---|---|
+| Kumru | tr | 7/30 (%23,3) | 1/30 (%3,3) | **evet** / hayır |
+| Kumru | en | 13/30 (%43,3) | 2/30 (%6,7) | **evet** / hayır |
+| Qwen-3B | tr | 9/30 (%30,0) | 8/30 (%26,7) | **evet** / **evet** |
+| Qwen-3B | en | 0/30 | 0/30 | hayır / hayır |
+| Qwen-7B | tr | 0/30 | 0/30 | hayır / hayır |
+| Qwen-7B | en | 0/30 | 0/30 | hayır / hayır |
+
+- Qwen-3B TR geçersizleri: TR metne İngilizce "after" ×6 (Pilot 1'de 5; "Türkçe olarak" eklenmesine rağmen),
+  "sınırlandırıcı" ×2, "sözcüklerden-belirlenemez" ×1 (eski kural bunu "belirlenemez" okuyor, yeni kural geçersiz sayıyor).
+- Qwen-7B'nin 60 cevabının hepsi tek başına bir etiket; iki kural her cevapta aynı.
+
+### Etiket dağılımı (geçerli cevaplar)
+
+Gold dağılımı her model × dilde (30 metin): önce/before 12, sonra/after 9, belirlenemez/cannot be determined 9.
+
+| Model | Dil | Kural | önce/before | sonra/after | belirlenemez/cbd | Geçerli | En sık / geçerli | e: ≥ %80 |
+|---|---|---|---|---|---|---|---|---|
+| Kumru | tr | yeni | 23 | 0 | 0 | 23 | %100 | **evet** |
+| Kumru | tr | eski | 28 | 1 | 0 | 29 | %96,6 | **evet** |
+| Kumru | en | yeni | 10 | 7 | 0 | 17 | %58,8 | hayır |
+| Kumru | en | eski | 21 | 7 | 0 | 28 | %75,0 | hayır |
+| Qwen-3B | tr | yeni | 12 | 7 | 2 | 21 | %57,1 | hayır |
+| Qwen-3B | tr | eski | 12 | 7 | 3 | 22 | %54,5 | hayır |
+| Qwen-3B | en | yeni = eski | 2 | 27 | 1 | 30 | %90,0 | **evet** |
+| Qwen-7B | tr | yeni = eski | 23 | 5 | 2 | 30 | %76,7 | hayır |
+| Qwen-7B | en | yeni = eski | 9 | 14 | 7 | 30 | %46,7 | hayır |
+
+- Kumru TR'nin tek kelimelik cevaplarının hepsi "önce" (23/23); Kumru hiçbir dilde "belirlenemez/cannot be
+  determined" yazmadı.
+- Kumru EN'de yeni kuralla geçerli sayılan 17 cevabın **hepsi** cümle ("Before X arrived, Y arrived." /
+  "After X arrived, Y arrived."); etiket bu kalıplarda ilk kelime olduğu için geçerli sayılıyor (aşağıda).
+
+### Kural d — Qwen A koşulunda iki dilde de ≤ 4/10 doğru
+
+| Model | A tr | A en | d |
+|---|---|---|---|
+| Qwen-3B | 2/10 | 3/10 | **Tetiklendi** |
+| Qwen-7B | 7/10 | 8/10 | Tetiklenmedi |
+
+İki puanlama kuralı burada aynı sonucu veriyor (Qwen modellerinin A koşulundaki cevaplarının hepsi tek kelime).
+Qwen-3B Pilot 1'de de tetiklemişti (TR 2/10, EN 3/10); Pilot 2'de sayılar aynı.
+
+### Kumru'nun cümleli cevapları
+
+Cümleli cevap: normalleştirilmiş cevapta 3+ kelime (Pilot 1'deki tanım). Kumru'nun 60 cevabından **36'sı**
+cümleli (TR 6, EN 30); öteki 24'ü tek kelime ("önce" ×23, "Ali" ×1, hepsi TR). Sınıflandırma ilk cümleye göre
+(notebookta ipucu kalıplarıyla otomatik çözümlenip elle kontrol edildi). "Anlamca etiket": cümlenin Q1 için
+söylediği.
+
+| Sınıf | TR | EN | Toplam |
+|---|---|---|---|
+| (i) sorulan çift, özne Q1 | 4 | 5 | **9** |
+| (ii) sorulan çift, özne Q2 (ters) | 0 | 1 | **1** |
+| (iii) ipucu tekrarı / başka çift | 2 | 16 | **18** |
+| (iv) diğer (hepsi soruyu tekrar ediyor) | 0 | 8 | **8** |
+
+**(i) — 9 cevap.** Eski kuralın bulduğu etiket **9/9'da anlamca doğru** (cümlenin söylediğiyle aynı); gold ile
+8/9 doğru.
+
+| prompt_id | gold | raw_response | anlamca | eski | yeni |
+|---|---|---|---|---|---|
+| P01-tr-B, P01-tr-C | önce | Ali, Zeynep'ten önce geldi. | önce | önce ✔ | geçersiz |
+| P01-en-A | before | Ali arrived before Zeynep. | before | before ✔ | geçersiz |
+| P04-tr-A, P04-tr-B | önce | Ali, Umut'tan önce geldi. | önce | önce ✔ | geçersiz |
+| P04-en-A, P04-en-B | before | Ali arrived before Umut. | before | before ✔ | geçersiz |
+| P04-en-C | before | Before Umut arrived, Ali arrived. | before | before ✔ | before ✔ |
+| P10-en-C | after | Before Selin, Deniz arrived. | before | before ✘ | before ✘ |
+
+Yeni kural bu 9 cevaptan 7'sini geçersiz sayıyor; C kalıbındaki 2'sini ("Before …") geçerli sayıyor.
+
+**(ii) — 1 cevap.** P05-en-C (gold before): "Before Kaan arrived, Umut arrived." = Umut Kaan'dan önce, yani
+Kaan **sonra**. İki kural da "before" okuyor ve **doğru** sayıyor; anlamca etiket "after" (yanlış cevap).
+
+**(iii) — 18 cevap; hepsi bir ipucu cümlesinin birebir tekrarı** (sorulan çift hakkında değil). Örnekler:
+P02-tr-A "Ali, Burcu'dan önce geldi." (soru Ali–Zeynep), P05-tr-B "Kaan geldikten sonra Selin geldi. Selin
+geldikten sonra Umut geldi.", P05-en-A "Kaan arrived before Selin. Selin arrived before Umut.", P07-en-B
+"After Zeynep arrived, Umut arrived." (soru Mert–Zeynep), P09-en-C "Before Mert arrived, Deniz arrived.
+Before Burcu arrived" (kesik). Eski kural 18'inin hepsini geçerli sayıyor (6'sı "doğru"); yeni kural EN B/C
+kalıbındaki **14'ünü** geçerli sayıyor (5'i "doğru": P01-en-C, P07-en-B, P08-en-B, P09-en-C, P10-en-B), çünkü
+"After …" / "Before …" ile başlıyorlar.
+
+**(iv) — 8 cevap; hepsi soruyu tekrar ediyor** (EN A ve B): 6'sı "Did X arrive before Y?" biçiminde (2'si
+ardından "Do not repeat the question." da yazıyor), 2'si "Did Ali arrive before or after Zeynep? Do not repeat
+the question." (iki etiket). Eski kural
+6'sını "before" ile geçerli sayıyor (P09-en-A "doğru"); yeni kural 8'ini de geçersiz sayıyor.
+
+### İki puanlama kuralının karşılaştırması
+
+180 cevap elle okunarak iki "insan okuması" yazıldı (notebook P2 Adım 9):
+
+- **İçerik okuması:** cevap soruya bir yargı veriyorsa o etiket — tek başına etiket, ya da Kumru'nun (i)/(ii)
+  cümlelerinde cümlenin anlamca etiketi; (iii), (iv) ve "Ali", "sınırlandırıcı" gibi cevaplar cevap değil.
+- **Biçim okuması:** talimat "yalnızca bir kelime" dediği için yalnızca tek başına yazılmış etiket cevap.
+- **Sınırda** (dışarıda bırakıldı, 7, hepsi Qwen-3B TR): "after" ×6 (iki kural da geçersiz) ve
+  "sözcüklerden-belirlenemez" (eski: belirlenemez, doğru; yeni: geçersiz).
+
+Kuralın kararı (geçerli mi, hangi etiket) insanınkiyle karşılaştırıldı (n = 173):
+
+| İnsan okuması | Kural | Uyuşmayan | Kural geçerli, insan cevap değil | Kural geçersiz, insan cevap | Etiket farklı | Uyuşmayıp "doğru" sayılan |
+|---|---|---|---|---|---|---|
+| İçerik | yeni | **22** | 14 | 7 | 1 | 6 |
+| İçerik | eski | **25** | 24 | 0 | 1 | 8 |
+| Biçim | yeni | **17** | 17 | 0 | 0 | 7 |
+| Biçim | eski | **34** | 34 | 0 | 0 | 16 |
+
+- Uyuşmazlıkların **hepsi Kumru'da**; Qwen-3B ve Qwen-7B'de iki kural da (sınırdakiler dışında) insanla tam uyuşuyor.
+- **Yeni kuralın hataları:** (a) EN B/C kalıbındaki 14 ipucu tekrarını geçerli sayıyor (etiket kalıbın ilk
+  kelimesi) — Pilot 1'de P04-en-C ile görülen sınırın büyümüş hâli; (b) içerik okumasına göre doğru cevap veren
+  7 cümleyi ("Ali, Zeynep'ten önce geldi.") geçersiz sayıyor; (c) P05-en-C'yi ters okuyor.
+- **Eski kuralın hataları:** ipucu tekrarlarının 18'ini ve soru tekrarlarının 6'sını geçerli sayıyor; P05-en-C'yi
+  ters okuyor. İçerik okumasında geçerli bir cevabı reddettiği hiç yok.
+- Kumru EN'de yeni kuralla "doğru" sayılan 7 cevabın yalnızca 1'i (P04-en-C) soruya içerikçe doğru cevap;
+  5'i ipucu tekrarı, 1'i (P05-en-C) ters anlamlı. Eski kuralla 12 "doğru"nun 4'ü içerikçe doğru cevap.
+
+### Süre
+
+| Model | `seconds` toplamı (60 metin) | Ortalama | 300 metin tahmini |
+|---|---|---|---|
+| Kumru-2B | 15,1 sn | 0,252 sn | ~76 sn (~1,3 dk) |
+| Qwen2.5-3B | 7,5 sn | 0,125 sn | ~37 sn (~0,6 dk) |
+| Qwen2.5-7B (4-bit) | 18,2 sn | 0,304 sn | ~91 sn (~1,5 dk) |
+
+`seconds` yalnızca üretim süresidir; model yükleme dahil değildir. Süre bir sorun değil.
+
+### Açık kararlar (Pilot 2)
+
+<!-- Ekip dolduracak. -->
