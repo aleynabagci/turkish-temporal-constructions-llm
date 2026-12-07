@@ -122,3 +122,9 @@ generation:
   # Dosya adları (Bölüm B): data/prompts/{run}_prompts.jsonl, data/responses/{run}_{model}.jsonl
   prompt_file: "{run}_prompts.jsonl"
   response_file: "{run}_{model}.jsonl"
+
+# Puanlama (Aşama 5; Aşama 7'de değişti). label_at_start: true → etiket, baştaki cevap satırı
+# ("Cevap:"/"Answer:", prompts.answer_cue) atlandıktan sonra cevabın ilk kelimesi olmalı (Pilot 1'de
+# soruyu ya da ipucunu tekrar eden cevaplar geçerli sayılıyordu). false → Rehber'in ilk kuralı.
+scoring:
+  label_at_start: true

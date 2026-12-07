@@ -178,3 +178,30 @@ paragrafı aynı; fark yalnızca soru satırı ve eklenen cevap satırında.
 
 Değişmeyenler: `generation` ayarları (`max_new_tokens: 20` dahil) ve puanlama kuralları; bunlar
 "Açık kararlar"da ekibin kararına bırakıldı.
+
+## Pilot 2 için puanlama kuralı (Aleyna)
+
+**Kural:** Rehber'in kuralı aynen kalır (cevapta tam olarak bir farklı etiket) ve bir şart eklenir:
+etiket, varsa baştaki cevap satırı ("Cevap:" / "Answer:") atlandıktan sonra cevabın **ilk kelimesi**
+olmalıdır. Seçim `config.yaml` → `scoring.label_at_start` ile yapılır (`true` yeni kural, `false`
+Rehber'in kuralı); iki kural da `tests/test_scoring.py`'de ayrı tablolarla sınanıyor (Rehber'in 16
+satırlık tablosu `false` iken birebir tutuyor).
+
+**Pilot 1 cevaplarında etkisi** (ham cevaplar aynı, yalnızca kural değişti):
+
+| | Geçersiz (Rehber → yeni) | Doğru (Rehber → yeni) |
+|---|---|---|
+| Kumru TR | 1 → 10 | 11 → 6 |
+| Kumru EN | 13 → 29 | 6 → 1 |
+| Qwen TR | 7 → 7 | 4 → 4 |
+| Qwen EN | 0 → 0 | 12 → 12 |
+
+- Yukarıdaki "insandan farklı karar" listesindeki 20 cevabın **19'u** artık geçersiz (14 soru tekrarı
+  ve 5 ipucu tekrarı).
+- **Yakalanmayan:** P04-en-C "Before Ali arrived, Umut arrived." — etiket başta olduğu için hâlâ
+  "before" okunuyor (kuralın sınırı).
+- **Bedeli:** "İnsanla aynı karar" listesindeki 6 cümleli cevap da geçersiz oldu (ör. "Ali,
+  Zeynep'ten önce geldi."). Talimat "yalnızca bir kelime" dediği için bu kabul edildi.
+- `pilot_scored.jsonl` Rehber'in kuralıyla yazılmıştı ve değiştirilmedi; `05_pilot.ipynb` yeniden
+  çalıştırılırsa yeni kural kullanılır (o dosya yeniden yazılmamalı ya da kural `false` yapılmalı).
+- Pilot 2 iki kuralla da puanlanıp karşılaştırılacak.

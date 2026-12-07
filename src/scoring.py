@@ -1,4 +1,8 @@
-"""Model cevaplarından etiketi otomatik bulan ve cevapları puanlayan fonksiyonlar."""
+"""Model cevaplarından etiketi otomatik bulan ve cevapları puanlayan fonksiyonlar.
+
+Kural config.yaml'daki scoring.label_at_start ayarıyla seçilir: false → Rehber'in kuralı (cevapta
+tek farklı etiket), true → Aşama 7 kuralı (ayrıca etiket, cevap satırından sonra ilk kelime).
+"""
 
 import re
 import unicodedata
@@ -23,19 +27,35 @@ def normalize(text: str, lang: str) -> str:
     return SPACES.sub(" ", text).strip()
 
 
+def label_pattern(label: str, lang: str) -> str:
+    """Etiketi tam kelime olarak arayan düzenli ifadeyi döndürür."""
+    # (?<!\w) ve (?!\w): etiketin iki yanında harf olmamalı; "önceden", "afterwards" eşleşmez.
+    return r"(?<!\w)" + re.escape(normalize(label, lang)) + r"(?!\w)"
+
+
+def strip_answer_cue(text: str, lang: str, cfg: dict) -> str:
+    """Normalleştirilmiş cevabın başındaki cevap satırı kelimesini ("cevap", "answer") atar."""
+    cue = normalize(cfg["prompts"]["answer_cue"][lang], lang)
+    if text == cue or text.startswith(cue + " "):
+        return text.removeprefix(cue).lstrip()
+    return text
+
+
 def score(response: str, lang: str, cfg: dict) -> tuple[str, bool]:
     """Cevapta metnin dilindeki etiketleri tam kelime olarak arar; (etiket, geçerli mi) döndürür."""
     text = normalize(response or "", lang)
-    found = []
-    for label in cfg["labels"][lang]:
-        # (?<!\w) ve (?!\w): etiketin iki yanında harf olmamalı; "önceden", "afterwards" eşleşmez.
-        pattern = r"(?<!\w)" + re.escape(normalize(label, lang)) + r"(?!\w)"
-        if re.search(pattern, text):
-            found.append(label)
-    # Tam olarak bir (farklı) etiket varsa geçerli; hiç yoksa ya da birden fazlaysa geçersiz.
-    if len(found) == 1:
-        return found[0], True
-    return "", False
+    found = [label for label in cfg["labels"][lang] if re.search(label_pattern(label, lang), text)]
+    # Tam olarak bir (farklı) etiket olmalı; hiç yoksa ya da birden fazlaysa geçersiz.
+    if len(found) != 1:
+        return "", False
+    label = found[0]
+    # Aşama 7 kuralı: etiket, baştaki "Cevap:"/"Answer:" atlandıktan sonra ilk kelime olmalı.
+    # Böylece soruyu ("Did Ali arrive before Zeynep?") ya da ipucunu tekrar eden cevap geçersiz.
+    if cfg["scoring"]["label_at_start"]:
+        body = strip_answer_cue(text, lang, cfg)
+        if not re.match(label_pattern(label, lang), body):
+            return "", False
+    return label, True
 
 
 def score_file(responses: list[dict], cfg: dict) -> list[dict]:
