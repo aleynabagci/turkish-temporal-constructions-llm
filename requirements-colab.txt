@@ -1,2 +1,6 @@
-# Colab'daki model kütüphanelerinin sürümleri (torch, transformers, accelerate).
-# Aşama 6'da doldurulur; yerel bilgisayara kurulmaz.
+# Colab'daki model kütüphanelerinin sürümleri (Aşama 6, pilot çalıştırması, 7 Aralık 2026).
+# Colab (T4 GPU), Python 3.13.16. Bu kütüphaneler Colab'da hazır gelir; yerel bilgisayara kurulmaz.
+torch==2.14.1+cu130
+transformers==5.24.0
+accelerate==1.16.0
+huggingface_hub==1.33.0
