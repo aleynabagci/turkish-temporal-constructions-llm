@@ -1,6 +1,7 @@
 """Model cevaplarından etiketi otomatik bulan ve cevapları puanlayan fonksiyonlar."""
 
 import re
+import unicodedata
 
 # Noktalama: harf, rakam, alt çizgi ve boşluk dışındaki her karakter ("." "," "*" "'" "?" ...).
 PUNCTUATION = re.compile(r"[^\w\s]")
@@ -9,6 +10,9 @@ SPACES = re.compile(r"\s+")
 
 def normalize(text: str, lang: str) -> str:
     """Cevabı dile uygun küçük harfe çevirir, noktalamayı ve fazla boşluğu temizler."""
+    # NFD'de "ö" = "o" + birleşik iki nokta; bu işaret noktalama sanılıp silinirdi.
+    # NFC ile harf tek parçaya birleştirilir; İ -> i değiştirmesinden önce yapılmalı.
+    text = unicodedata.normalize("NFC", text)
     if lang == "tr":
         # Python'da "İ".lower() "i" + görünmeyen nokta üretir; "BELİRLENEMEZ" eşleşmezdi.
         # Bu yüzden Türkçede önce İ -> i, I -> ı değiştirilir, sonra lower() uygulanır.

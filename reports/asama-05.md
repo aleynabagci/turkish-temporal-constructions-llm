@@ -42,7 +42,7 @@ cevapların elle düzeltilmemesini istiyor. Bir etiket başka bir kelimenin içi
 | İki etiketli cevaplar ("Önce mi sonra mı bilemiyorum", "before or after") | Geçersiz |
 | İngilizce metne Türkçe cevap ("sonra") | Geçersiz |
 | `score_file` | Ham cevap ve girdi listesi değişmiyor; geçersizlerde `correct = false` |
-| pytest | 43/43 (21'i bu aşamanın) |
+| pytest | 45/45 (23'ü bu aşamanın) |
 | black / flake8 | Temiz (notebook dahil) |
 | Notebook | `nbconvert --execute` ile baştan sona hatasız |
 
@@ -76,6 +76,15 @@ bozuldu; her bozmayı en az iki test yakaladı:
   100 karakteri aşan bir `print` satırını black böldü (yalnızca biçim).
 - **Tablonun iki kopyası:** 16 satırlık tablo hem testte hem notebook'ta yazılı; Rehber ikisini de
   istiyor ve notebook'un `tests/` altından kod içe aktarması alışılmış değil.
+- **Unicode NFD biçimi (NFC normalleştirme eklendi):** Aynı harf Unicode'da iki biçimde
+  yazılabilir. NFD biçiminde "ö", "o" ve birleşik iki nokta işareti (U+0308) olarak iki parça
+  hâlinde gelir. `normalize` bu işareti noktalama sanıp siliyordu, bu yüzden "önce" `"o nce"`
+  oluyor ve geçersiz sayılıyordu. "İ" de NFD'de "I" ve birleşik nokta (U+0307) olarak geldiği için
+  `I → ı` değiştirmesine takılıyor ve "BELİRLENEMEZ" bozuluyordu. Çözüm olarak `normalize`'ın en
+  başına, `İ → i` / `I → ı` değiştirmesinden önce `unicodedata.normalize("NFC", text)` eklendi.
+  Bu satır harfleri tek parçaya birleştirir. `test_nfd_once` ve `test_nfd_belirlenemez` testleri
+  NFD biçimindeki "önce" ve "BELİRLENEMEZ" cevaplarının TR'de doğru etiketle geçerli sayıldığını
+  sınıyor. Düzeltmeden önce iki cevap da `("", False)` veriyordu.
 
 ## Açık sorular
 
