@@ -90,3 +90,27 @@ prompts:
   clue_sep: " "
   user_sep: "\n"
   pilot_file: pilot_prompts.jsonl
+
+# Modeller (Aşama 6). revision: Hugging Face'teki 40 karakterlik commit kodu; modeller her zaman
+# bu kodla yüklenir, böylece deney aynı ağırlıklarla tekrarlanabilir.
+models:
+  kumru:
+    name: vngrs/Kumru-2B
+    revision: 0b3cf37f657ef4013bdc99598545f5d317bd7397
+  qwen:
+    name: Qwen/Qwen2.5-3B-Instruct
+    revision: aa8e72537993ba99e69dfaafa59ed015b17504d1
+
+# Üretim ayarları (Aşama 6); iki model için aynı.
+generation:
+  max_new_tokens: 20
+  do_sample: false # greedy: her adımda en olası token, her çalıştırmada aynı cevap
+  # Qwen'in kendi generation_config'inde repetition_penalty 1.05 var ve greedy'de de uygulanır;
+  # iki model aynı koşulda çalışsın diye açıkça 1.0 (ceza yok) verilir.
+  repetition_penalty: 1.0
+  dtype: float16
+  checkpoint_every: 50 # bu kadar cevapta bir ara kayıt yazılır
+  determinism_n: 5 # ikinci kez çalıştırılıp aynı cevap verdiği sınanan metin sayısı
+  # Dosya adları (Bölüm B): data/prompts/{run}_prompts.jsonl, data/responses/{run}_{model}.jsonl
+  prompt_file: "{run}_prompts.jsonl"
+  response_file: "{run}_{model}.jsonl"
