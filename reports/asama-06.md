@@ -82,6 +82,10 @@ Ek kontroller (yerelde):
   şablonu) başlardı ve Türkçe metinlerde de görülürdü. Oysa hiçbir cevap sistem mesajıyla
   başlamıyor, Kumru Türkçe metinlerde kısa cevap veriyor; İngilizcede soruyu kendisi yeniden
   yazıyor ve 20 token sınırında kesiliyor. Bu, modelin davranışıdır; ham cevap düzeltilmez.
+  Ancak Kumru'nun 30 Türkçe cevabının 9'u tek etiket değil, cümledir: 6'sı soruyu cümleyle
+  cevaplıyor (ör. "Ali, Zeynep'ten önce geldi."), 3'ü kendi istemindeki ipucu cümlesini birebir
+  tekrar ediyor (ör. "Kaan gelmeden önce Zeynep geldi."); bunlar Aşama 7'de puanlamada ayrıca
+  incelenmeli.
 - **Tek GPU'da iki model:** Model her `run_model` çağrısının sonunda silinip GPU belleği
   boşaltılıyor; Kumru bitmeden Qwen yüklenmiyor.
 - **Colab'dan GitHub'a gönderme yok:** Notebook "GitHub'a kopya kaydet" yetkisi istemeden
