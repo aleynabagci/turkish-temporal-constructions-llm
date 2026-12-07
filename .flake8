@@ -1,0 +1,5 @@
+# flake8 ayarları. Satır sınırı burada olduğu için "--max-line-length 100" yazmak gerekmez.
+[flake8]
+max-line-length = 100
+# Sanal ortam ve otomatik üretilen klasörler denetlenmez.
+exclude = .git,.venv,__pycache__,.ipynb_checkpoints,.pytest_cache

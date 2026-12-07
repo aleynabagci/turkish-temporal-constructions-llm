@@ -1,0 +1,4 @@
+# Metin dosyaları her bilgisayarda LF satır sonuyla tutulur (Windows'ta da).
+# Böylece aynı seed ile yeniden üretilen dosyalar "değişmiş" görünmez ve LF/CRLF uyarıları çıkmaz.
+# text=auto: git metin dosyalarını kendisi tanır; resim gibi ikili dosyalara dokunmaz.
+* text=auto eol=lf

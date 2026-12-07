@@ -1,0 +1,3 @@
+# Araç ayarları. Satır sınırı burada olduğu için "black" komutuna "-l 100" yazmak gerekmez.
+[tool.black]
+line-length = 100
