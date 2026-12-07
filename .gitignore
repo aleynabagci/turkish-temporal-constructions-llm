@@ -4,6 +4,7 @@
 # Python ve Jupyter'in otomatik ürettiği geçici dosyalar
 __pycache__/
 .ipynb_checkpoints/
+.pytest_cache/
 
 # Gizli bilgiler (şifre, token) asla repoya girmez; repo public
 .env
