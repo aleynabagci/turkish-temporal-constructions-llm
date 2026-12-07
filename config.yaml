@@ -17,3 +17,48 @@ paths:
   scored: data/scored
   reports: reports
   figures: figures
+
+# Vakalarda kullanılan kişiler: isim -> ayrılma hali ("X, Y'den önce geldi" cümlesi için).
+# Ek, ünlü uyumuna ve sert ünsüze göre değiştiği için elle yazıldı (Mert'ten, Umut'tan).
+names:
+  Ali: "Ali'den"
+  Burcu: "Burcu'dan"
+  Cem: "Cem'den"
+  Deniz: "Deniz'den"
+  Ece: "Ece'den"
+  Mert: "Mert'ten"
+  Selin: "Selin'den"
+  Umut: "Umut'tan"
+  Zeynep: "Zeynep'ten"
+  Kaan: "Kaan'dan"
+
+# Cevap etiketleri; tr ve en listeleri aynı sırada (önce = before ...).
+labels:
+  tr: [önce, sonra, belirlenemez]
+  en: [before, after, cannot be determined]
+
+# Vaka üretici ayarları (Aşama 3).
+cases:
+  n_pilot: 10
+  n_full: 50
+  people_min: 3
+  people_max: 5
+  clues_max: 4
+  # Ortak kota: kişi sayısı -> {etiket: vaka}. Her (kişi sayısı, etiket) hücresi ayrı dolar,
+  # böylece etiket ile kişi sayısı birbirine bağlı olmaz.
+  # Tam set toplamları: etiket 17/17/16, kişi 16/17/17. Pilot: etiket 4/3/3, kişi 3/4/3.
+  joint_quotas_full:
+    3: {önce: 6, sonra: 5, belirlenemez: 5}
+    4: {önce: 6, sonra: 6, belirlenemez: 5}
+    5: {önce: 5, sonra: 6, belirlenemez: 6}
+  joint_quotas_pilot:
+    3: {önce: 1, sonra: 1, belirlenemez: 1}
+    4: {önce: 2, sonra: 1, belirlenemez: 1}
+    5: {önce: 1, sonra: 1, belirlenemez: 1}
+  # Kimlik biçimi: önek + sıfırla doldurulmuş numara (P01..P10, V001..V050).
+  prefix_pilot: P
+  prefix_full: V
+  id_width: {P: 2, V: 3}
+  # Kotalar bu kadar denemede dolmazsa üretici hata verir (sonsuz döngüye girmez).
+  max_attempts: 100000
+  pilot_file: pilot_cases.jsonl
