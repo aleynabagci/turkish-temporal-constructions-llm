@@ -113,13 +113,29 @@ yazılır (vaka başına 6 metin). Metinler elle yazılmaz; aynı vaka kaydında
 | Parça | Türkçe | İngilizce |
 |---|---|---|
 | Sistem mesajı | Sen mantık sorularını yanıtlayan bir asistansın. Yalnızca istenen kelimeyi yaz. | You are an assistant that answers logic questions. Write only the requested word. |
-| Soru ve talimat | Soru: {Q1}, {Q2_den} önce mi geldi, sonra mı? Yalnızca şu kelimelerden birini yazın: önce, sonra, belirlenemez. | Question: Did {Q1} arrive before or after {Q2}? Write only one of these: before, after, cannot be determined. |
+| Soru ve talimat | Soru: {Q1}, {Q2_den} önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez. | Question: Did {Q1} arrive before or after {Q2}? Do not repeat the question. Write only one of these: before, after, cannot be determined. |
+| Cevap satırı | Cevap: | Answer: |
 
-Kullanıcı mesajı: ipucu cümleleri aralarında boşlukla tek paragraf, bir satır sonu, soru.
-İki model için aynı sistem mesajı kullanılır; Türkçe soruda Türkçe, İngilizce soruda
-İngilizce etiketler istenir.
+Kullanıcı mesajı: ipucu cümleleri aralarında boşlukla tek paragraf, bir satır sonu, soru ve
+talimat, bir satır sonu, cevap satırı. Bütün modeller için aynı sistem mesajı kullanılır;
+Türkçe soruda Türkçe, İngilizce soruda İngilizce etiketler istenir.
 
-*Kaynak: Proje Tanımı; Proje Kararları §2; Aşama Rehberi Aşama 4.*
+**Pilottan sonra değişti (Aşama 7):** Pilot 1'de soru satırı talimatla bitiyordu ve cevap satırı
+yoktu. Üç ek yapıldı:
+
+- **"Soruyu tekrar etme." / "Do not repeat the question.":** Kumru İngilizce metinlerin 28/30'unda
+  soruyu yeniden yazıyordu ("Did X arrive before Y?"); puanlama sorudaki "before"ı cevap sanıyordu.
+- **"Türkçe olarak" (yalnızca Türkçe metinlerde):** Qwen-3B Türkçe metinlerin 7/30'una İngilizce
+  cevap verdi ("after", "afternoon"). Ek İngilizce metinlerde yoktur; iki dil arasındaki talimat
+  farkı karşılaştırmada not edilir.
+- **Cevap satırı ("Cevap:" / "Answer:"):** Mesaj soruyla bitince modeller soruyu ya da ipuçlarını
+  sürdürüyordu; son satır cevap satırı olunca beklenen devam cevabın kendisidir.
+
+Ekler üç koşulda karakteri karakterine aynıdır; koşullar arasında hâlâ yalnızca ipucu kalıbı
+değişir. Pilot 1 metinleri ve cevapları değiştirilmeden saklanır (`pilot_prompts.jsonl`,
+`data/responses/pilot_*.jsonl`); yeni metinler `pilot2_prompts.jsonl`. Ayrıntı: `reports/pilot.md`.
+
+*Kaynak: Proje Tanımı; Proje Kararları §2; Aşama Rehberi Aşama 4 ve 7; `reports/pilot.md`.*
 
 ## 6. Modeller
 
@@ -263,44 +279,51 @@ Hücreler tam deneyden (Aşama 9) sonra doldurulacaktır. Her satırda toplam 50
 
 Bölüm 4'teki örnek vakanın 6 metni. Doğru cevap: Türkçe metinlerde **sonra**, İngilizce
 metinlerde **after**. Sistem mesajı Bölüm 5'teki gibidir; aşağıda yalnızca kullanıcı mesajları
-verilmiştir.
+verilmiştir (Pilot 2'deki şablonla, `src/render.py` ile üretildi).
 
 **TR-A** (`V001-tr-A`, gold: `sonra`)
 
 > Burcu, Ali'den önce geldi. Ali, Cem'den önce geldi. Cem, Deniz'den önce geldi.
-> Soru: Deniz, Ali'den önce mi geldi, sonra mı? Yalnızca şu kelimelerden birini yazın: önce, sonra, belirlenemez.
+> Soru: Deniz, Ali'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
+> Cevap:
 
 **TR-B** (`V001-tr-B`, gold: `sonra`)
 
 > Burcu geldikten sonra Ali geldi. Ali geldikten sonra Cem geldi. Cem geldikten sonra Deniz geldi.
-> Soru: Deniz, Ali'den önce mi geldi, sonra mı? Yalnızca şu kelimelerden birini yazın: önce, sonra, belirlenemez.
+> Soru: Deniz, Ali'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
+> Cevap:
 
 **TR-C** (`V001-tr-C`, gold: `sonra`)
 
 > Ali gelmeden önce Burcu geldi. Cem gelmeden önce Ali geldi. Deniz gelmeden önce Cem geldi.
-> Soru: Deniz, Ali'den önce mi geldi, sonra mı? Yalnızca şu kelimelerden birini yazın: önce, sonra, belirlenemez.
+> Soru: Deniz, Ali'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
+> Cevap:
 
 **EN-A** (`V001-en-A`, gold: `after`)
 
 > Burcu arrived before Ali. Ali arrived before Cem. Cem arrived before Deniz.
-> Question: Did Deniz arrive before or after Ali? Write only one of these: before, after, cannot be determined.
+> Question: Did Deniz arrive before or after Ali? Do not repeat the question. Write only one of these: before, after, cannot be determined.
+> Answer:
 
 **EN-B** (`V001-en-B`, gold: `after`)
 
 > After Burcu arrived, Ali arrived. After Ali arrived, Cem arrived. After Cem arrived, Deniz arrived.
-> Question: Did Deniz arrive before or after Ali? Write only one of these: before, after, cannot be determined.
+> Question: Did Deniz arrive before or after Ali? Do not repeat the question. Write only one of these: before, after, cannot be determined.
+> Answer:
 
 **EN-C** (`V001-en-C`, gold: `after`)
 
 > Before Ali arrived, Burcu arrived. Before Cem arrived, Ali arrived. Before Deniz arrived, Cem arrived.
-> Question: Did Deniz arrive before or after Ali? Write only one of these: before, after, cannot be determined.
+> Question: Did Deniz arrive before or after Ali? Do not repeat the question. Write only one of these: before, after, cannot be determined.
+> Answer:
 
 **Neden "sonra"?** İpuçlarından tek bir sıra çıkar: Burcu → Ali → Cem → Deniz. Deniz bu
 sıralamada Ali'den sonradır. Soru çifti (Deniz, Ali) ipuçlarında doğrudan geçmez; cevabı bulmak
 için iki ipucu (Ali–Cem, Cem–Deniz) birleştirilmelidir.
 
-*Kaynak: Aşama Rehberi Bölüm B (örnek kayıt) ve Aşama 4 (şablonlar; TR-C metni rehberdeki
-"Görmen gereken" metniyle aynıdır).*
+*Kaynak: Aşama Rehberi Bölüm B (örnek kayıt) ve Aşama 4 (şablonlar; TR-C metninin ipucu ve soru
+kısmı rehberdeki "Görmen gereken" metniyle aynıdır, talimat ekleri ve cevap satırı Aşama 7'de
+eklendi).*
 
 ## 10. Kapsam ve sınırlılıklar
 
