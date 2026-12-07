@@ -6,6 +6,7 @@ Colab'da (GPU ile) çalışır, yerel bilgisayarda içe aktarılmaz.
 
 import gc
 import platform
+from importlib.metadata import PackageNotFoundError, version
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,7 +15,7 @@ import accelerate
 import huggingface_hub
 import torch
 import transformers
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from src.io_utils import read_jsonl, write_jsonl
 
@@ -24,14 +25,29 @@ def get_revision(model_name: str) -> str:
     return huggingface_hub.HfApi().model_info(model_name).sha
 
 
-def load_model(model_name: str, revision: str, dtype: str) -> tuple:
+def load_model(
+    model_name: str, revision: str, dtype: str, quantization: dict | None = None
+) -> tuple:
     """Tokenizer ve modeli verilen revision ile GPU'ya yükler; (tokenizer, model) döndürür."""
     tokenizer = AutoTokenizer.from_pretrained(model_name, revision=revision)
+    extra = {}
+    if quantization:
+        # 4-bit yükleme (bitsandbytes); hesaplama yine config'deki dtype (float16) ile yapılır.
+        extra["quantization_config"] = BitsAndBytesConfig(
+            **quantization, bnb_4bit_compute_dtype=getattr(torch, dtype)
+        )
     model = AutoModelForCausalLM.from_pretrained(
-        model_name, revision=revision, dtype=getattr(torch, dtype), device_map="auto"
+        model_name, revision=revision, dtype=getattr(torch, dtype), device_map="auto", **extra
     )
     model.eval()
     return tokenizer, model
+
+
+def load_from_config(model_cfg: dict, gen_cfg: dict) -> tuple:
+    """config.yaml'daki model ve üretim ayarlarıyla load_model'i çağırır."""
+    return load_model(
+        model_cfg["name"], model_cfg["revision"], gen_cfg["dtype"], model_cfg.get("quantization")
+    )
 
 
 def free_gpu_memory() -> None:
@@ -84,7 +100,7 @@ def run_model(prompts: list[dict], model_key: str, cfg: dict, out_path: str | Pa
         assert found == expected, f"{out_path.name} başka bir model ya da revision ile yazılmış"
     done = {row["prompt_id"] for row in results}
 
-    tok, model = load_model(model_cfg["name"], model_cfg["revision"], gen_cfg["dtype"])
+    tok, model = load_from_config(model_cfg, gen_cfg)
     for prompt in prompts:
         if prompt["prompt_id"] in done:
             continue
@@ -116,7 +132,7 @@ def check_determinism(rows: list[dict], model_key: str, cfg: dict) -> list[str]:
     """Cevaplanmış metinleri yeniden çalıştırır; cevabı değişen prompt_id'leri döndürür."""
     model_cfg = cfg["models"][model_key]
     gen_cfg = cfg["generation"]
-    tok, model = load_model(model_cfg["name"], model_cfg["revision"], gen_cfg["dtype"])
+    tok, model = load_from_config(model_cfg, gen_cfg)
     changed = []
     for row in rows:
         again, _ = generate_one(tok, model, row["system"], row["user"], gen_cfg)
@@ -140,4 +156,13 @@ def library_versions() -> dict[str, str]:
         "transformers": transformers.__version__,
         "accelerate": accelerate.__version__,
         "huggingface_hub": huggingface_hub.__version__,
+        "bitsandbytes": package_version("bitsandbytes"),
     }
+
+
+def package_version(name: str) -> str:
+    """Kurulu paketin sürümünü döndürür; kurulu değilse "kurulu değil" yazar."""
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return "kurulu değil"
