@@ -62,3 +62,31 @@ cases:
   # Kotalar bu kadar denemede dolmazsa üretici hata verir (sonsuz döngüye girmez).
   max_attempts: 100000
   pilot_file: pilot_cases.jsonl
+
+# İstem metinleri (Aşama 4). Tek değişken ipucu cümlesinin kalıbıdır; kişiler, ipucu sırası,
+# soru, talimat ve sistem mesajı üç koşulda karakteri karakterine aynıdır.
+# [X, Y] her zaman "X, Y'den önce geldi" demektir. {Y_den}: names'teki ayrılma hali biçimi.
+prompts:
+  langs: [tr, en]
+  conditions: [A, B, C]
+  # A: temel çizgi. B: olaylar gerçekleştiği sırayla anılır. C: sonra gelen (Y) cümlede önce anılır.
+  clue_templates:
+    tr:
+      A: "{X}, {Y_den} önce geldi."
+      B: "{X} geldikten sonra {Y} geldi."
+      C: "{Y} gelmeden önce {X} geldi."
+    en:
+      A: "{X} arrived before {Y}."
+      B: "After {X} arrived, {Y} arrived."
+      C: "Before {Y} arrived, {X} arrived."
+  # Soru [Q1, Q2]; {Q2_den}: Q2'nin ayrılma hali biçimi.
+  question:
+    tr: "Soru: {Q1}, {Q2_den} önce mi geldi, sonra mı? Yalnızca şu kelimelerden birini yazın: önce, sonra, belirlenemez."
+    en: "Question: Did {Q1} arrive before or after {Q2}? Write only one of these: before, after, cannot be determined."
+  system:
+    tr: "Sen mantık sorularını yanıtlayan bir asistansın. Yalnızca istenen kelimeyi yaz."
+    en: "You are an assistant that answers logic questions. Write only the requested word."
+  # Kullanıcı mesajı = ipuçları (aralarında clue_sep) + user_sep + soru satırı.
+  clue_sep: " "
+  user_sep: "\n"
+  pilot_file: pilot_prompts.jsonl
