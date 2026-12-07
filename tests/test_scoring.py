@@ -13,13 +13,14 @@ LABELS = {
     "en": ["before", "after", "cannot be determined"],
 }
 PROMPTS = {"answer_cue": {"tr": "Cevap:", "en": "Answer:"}}
-# Aşama 7 kuralı (etiket başta) – projede kullanılan kural.
-CFG = {"labels": LABELS, "prompts": PROMPTS, "scoring": {"label_at_start": True}}
-# Rehber'in ilk kuralı (cevapta tek farklı etiket) – karşılaştırma için.
-CFG_REHBER = {"labels": LABELS, "prompts": PROMPTS, "scoring": {"label_at_start": False}}
+# Projede kullanılan kural (Pilot 3'ten sonra): cevap yalnızca bir etiket.
+CFG = {"labels": LABELS, "prompts": PROMPTS, "scoring": {"rule": "only_label"}}
+# Önceki kurallar – Pilot 1 ve Pilot 2 sonuçlarını yeniden üretmek için.
+CFG_REHBER = {"labels": LABELS, "prompts": PROMPTS, "scoring": {"rule": "rehber"}}
+CFG_START = {"labels": LABELS, "prompts": PROMPTS, "scoring": {"rule": "label_at_start"}}
 
 # Aşama Rehberi, Aşama 5 "Görmen gereken" tablosu: (cevap, dil, bulunan etiket, geçerli mi).
-# label_at_start: false iken birebir tutmalı.
+# rule: rehber iken birebir tutmalı.
 RULE_TABLE = [
     ("sonra", "tr", "sonra", True),
     ("Sonra.", "tr", "sonra", True),
@@ -46,7 +47,7 @@ def test_rule_table(response: str, lang: str, parsed: str, valid: bool) -> None:
     assert score(response, lang, CFG_REHBER) == (parsed, valid)
 
 
-# Aşama 7 kuralı: etiket, baştaki "Cevap:"/"Answer:" atlandıktan sonra ilk kelime olmalı.
+# Pilot 2 kuralı: etiket, baştaki "Cevap:"/"Answer:" atlandıktan sonra ilk kelime olmalı.
 START_TABLE = [
     ("sonra", "tr", "sonra", True),
     ("Sonra.", "tr", "sonra", True),
@@ -79,8 +80,68 @@ START_TABLE = [
 
 @pytest.mark.parametrize(("response", "lang", "parsed", "valid"), START_TABLE)
 def test_start_table(response: str, lang: str, parsed: str, valid: bool) -> None:
-    """Aşama 7 kuralının tablosu birebir tutmalı."""
+    """Pilot 2 kuralının (label_at_start) tablosu birebir tutmalı."""
+    assert score(response, lang, CFG_START) == (parsed, valid)
+
+
+# Proje kuralı (only_label): cevap satırı, noktalama ve boşluk dışında yalnızca bir etiket.
+ONLY_TABLE = [
+    ("sonra", "tr", "sonra", True),
+    ("Sonra.", "tr", "sonra", True),
+    ("ÖNCE", "tr", "önce", True),
+    ("  önce \n", "tr", "önce", True),
+    ("Cevap: önce", "tr", "önce", True),
+    ("**Cevap:** Sonra", "tr", "sonra", True),
+    ("**önce**", "tr", "önce", True),
+    ("BELİRLENEMEZ", "tr", "belirlenemez", True),
+    ("Belirlenemez.", "tr", "belirlenemez", True),
+    ("sonra, sonra", "tr", "", False),  # yalnızca bir etiket olmalı
+    ("Deniz, Ali'den sonra geldi.", "tr", "", False),  # cümleli cevap
+    ("önce geldi", "tr", "", False),
+    ("önceden", "tr", "", False),
+    ("Önce mi sonra mı bilemiyorum", "tr", "", False),
+    ("", "tr", "", False),
+    ("Cevap:", "tr", "", False),
+    ("Cevap: Cevap: önce", "tr", "", False),  # cevap satırı yalnızca bir kez atlanır
+    ("sözcüklerden-belirlenemez", "tr", "", False),  # Pilot 2, Qwen-3B
+    ("Cevap: after", "tr", "", False),  # yanlış dil
+    ("After.", "en", "after", True),
+    ("Answer: after", "en", "after", True),
+    ("CANNOT BE DETERMINED", "en", "cannot be determined", True),
+    ("Cannot be determined.", "en", "cannot be determined", True),
+    ("It cannot be determined.", "en", "", False),
+    # İpucu tekrarları üç koşulda da geçersiz (label_at_start'ta B ve C geçerli sayılıyordu).
+    ("Ali arrived before Umut.", "en", "", False),  # A kalıbı
+    ("After Ali arrived, Umut arrived.", "en", "", False),  # B kalıbı
+    ("Before Ali arrived, Umut arrived.", "en", "", False),  # C kalıbı (Pilot 1, P04-en-C)
+    ("Did Ali arrive before Zeynep?", "en", "", False),  # soru tekrarı
+    ("before or after", "en", "", False),
+    ("afterwards", "en", "", False),
+    ("sonra", "en", "", False),  # yanlış dil
+]
+
+
+@pytest.mark.parametrize(("response", "lang", "parsed", "valid"), ONLY_TABLE)
+def test_only_label_table(response: str, lang: str, parsed: str, valid: bool) -> None:
+    """Proje kuralının (only_label) tablosu birebir tutmalı."""
     assert score(response, lang, CFG) == (parsed, valid)
+
+
+def test_clue_echo_same_in_all_conditions() -> None:
+    """İpucu tekrarı: label_at_start koşula göre farklı, only_label hep aynı karar verir."""
+    echoes = [
+        "Ali arrived before Umut.",
+        "After Ali arrived, Umut arrived.",
+        "Before Ali arrived, Umut arrived.",
+    ]
+    assert [score(e, "en", CFG_START)[1] for e in echoes] == [False, True, True]
+    assert [score(e, "en", CFG)[1] for e in echoes] == [False, False, False]
+
+
+def test_unknown_rule() -> None:
+    """config'de bilinmeyen bir kural adı sessizce geçmemeli."""
+    with pytest.raises(AssertionError):
+        score("önce", "tr", {**CFG, "scoring": {"rule": "yanlis"}})
 
 
 def test_strip_answer_cue() -> None:
@@ -121,9 +182,11 @@ def test_normalize_punctuation_and_spaces() -> None:
 
 def test_repeated_and_echoed_labels() -> None:
     """Aynı etiketin tekrarı geçerli; soruyu tekrar eden cevap iki etiket içerdiği için geçersiz."""
-    for cfg in (CFG, CFG_REHBER):
+    for cfg in (CFG_REHBER, CFG_START):
         assert score("sonra, sonra", "tr", cfg) == ("sonra", True)
         assert score("önce mi geldi, sonra mı? sonra", "tr", cfg) == ("", False)
+    # only_label'da tekrar da geçersiz: cevap yalnızca bir etiket olmalı.
+    assert score("sonra, sonra", "tr", CFG) == ("", False)
 
 
 def test_score_file() -> None:

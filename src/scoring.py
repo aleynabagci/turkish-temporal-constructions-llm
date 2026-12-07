@@ -1,7 +1,9 @@
 """Model cevaplarından etiketi otomatik bulan ve cevapları puanlayan fonksiyonlar.
 
-Kural config.yaml'daki scoring.label_at_start ayarıyla seçilir: false → Rehber'in kuralı (cevapta
-tek farklı etiket), true → Aşama 7 kuralı (ayrıca etiket, cevap satırından sonra ilk kelime).
+Kural config.yaml'daki scoring.rule ayarıyla seçilir:
+- rehber: cevapta tam olarak bir farklı etiket (Aşama 5, Rehber'in tablosu; Pilot 1),
+- label_at_start: ayrıca etiket, cevap satırından sonra ilk kelime (Pilot 2),
+- only_label: cevap satırı, noktalama ve boşluk dışında yalnızca bir etiket (Pilot 3'ten sonra).
 """
 
 import re
@@ -10,6 +12,8 @@ import unicodedata
 # Noktalama: harf, rakam, alt çizgi ve boşluk dışındaki her karakter ("." "," "*" "'" "?" ...).
 PUNCTUATION = re.compile(r"[^\w\s]")
 SPACES = re.compile(r"\s+")
+# config.yaml → scoring.rule için geçerli değerler.
+RULES = ("rehber", "label_at_start", "only_label")
 
 
 def normalize(text: str, lang: str) -> str:
@@ -42,16 +46,27 @@ def strip_answer_cue(text: str, lang: str, cfg: dict) -> str:
 
 
 def score(response: str, lang: str, cfg: dict) -> tuple[str, bool]:
-    """Cevapta metnin dilindeki etiketleri tam kelime olarak arar; (etiket, geçerli mi) döndürür."""
+    """Cevabı config'deki kurala göre puanlar; (bulunan etiket, geçerli mi) döndürür."""
+    rule = cfg["scoring"]["rule"]
+    assert rule in RULES, f"Bilinmeyen puanlama kuralı: {rule}"
     text = normalize(response or "", lang)
+
+    if rule == "only_label":
+        # Cevap satırı atlandıktan sonra geriye yalnızca bir etiket kalmalı. Cümleli cevaplar ve
+        # ipucu tekrarları ("After X arrived, Y arrived.") her koşulda aynı biçimde geçersiz.
+        body = strip_answer_cue(text, lang, cfg)
+        for label in cfg["labels"][lang]:
+            if body == normalize(label, lang):
+                return label, True
+        return "", False
+
     found = [label for label in cfg["labels"][lang] if re.search(label_pattern(label, lang), text)]
     # Tam olarak bir (farklı) etiket olmalı; hiç yoksa ya da birden fazlaysa geçersiz.
     if len(found) != 1:
         return "", False
     label = found[0]
-    # Aşama 7 kuralı: etiket, baştaki "Cevap:"/"Answer:" atlandıktan sonra ilk kelime olmalı.
-    # Böylece soruyu ("Did Ali arrive before Zeynep?") ya da ipucunu tekrar eden cevap geçersiz.
-    if cfg["scoring"]["label_at_start"]:
+    # label_at_start: etiket, baştaki "Cevap:"/"Answer:" atlandıktan sonra ilk kelime olmalı.
+    if rule == "label_at_start":
         body = strip_answer_cue(text, lang, cfg)
         if not re.match(label_pattern(label, lang), body):
             return "", False

@@ -373,3 +373,60 @@ Kuralın kararı (geçerli mi, hangi etiket) insanınkiyle karşılaştırıldı
 ### Açık kararlar (Pilot 2)
 
 <!-- Ekip dolduracak. -->
+
+## Pilot 3 hazırlığı (Aleyna)
+
+### Kararlar (Pilot 2'den sonra, ikimiz)
+
+- **Qwen-7B'ye geçildi** (kural d: Qwen-3B'de A 2/10 ve 3/10; Qwen-7B'de 7/10 ve 8/10). Tam deneyde iki
+  model olur: bir Türkçe model ve Qwen-7B (4-bit). `qwen` (3B) `config.yaml`'da Pilot 1 ve 2 kayıtları için
+  şimdilik duruyor; dondururken çıkarılır.
+- **Türkçe model Pilot 3'le seçilir.** Pilot 3'te yalnızca Türkçe model adayları, Pilot 2 metinleriyle
+  (`pilot2_prompts.jsonl`, 60 metin) çalışır: **Kumru float32** ve **Turkcell-LLM-7b-v1 (4-bit)**.
+- **Ölçütler** (yapı farklarına bakılmaz; yeni puanlama kuralıyla): (1) geçersiz oranı her dilde %20'nin
+  altında, (2) üç etiketin üçünü de kullanıyor, (3) A koşulunda her dilde 10'da 5 ya da daha fazla doğru.
+- **Karar kuralı:** Kumru float32 ölçütleri geçerse Kumru kalır; geçemez ama Turkcell geçerse Turkcell'e
+  geçilir; ikisi de geçemezse Kumru kalır ve bu bir bulgu olarak yazılır.
+
+### Puanlama: `only_label` (cevap yalnızca bir etiket)
+
+- **Kural:** Baştaki cevap satırı ("Cevap:"/"Answer:"), noktalama ve boşluk atıldıktan sonra cevap tam olarak
+  bir etiket olmalı. `config.yaml` → `scoring.rule: only_label`. Önceki kurallar aynı ayarla seçilebilir
+  (`rehber`: Pilot 1, `label_at_start`: Pilot 2); üçü de `tests/test_scoring.py`'de ayrı tablolarla sınanıyor.
+- **Neden:** `label_at_start` İngilizce ipucu tekrarlarını koşula göre farklı puanlıyordu: B ve C kalıpları
+  etiketle başladığı için ("After X arrived, Y arrived.", "Before Y arrived, X arrived.") geçerli, A kalıbı
+  ("X arrived before Y.") geçersiz sayılıyordu. Bu, koşullar arasında yapı farkı olmayan yerde fark yaratır.
+  `only_label` üç kalıbı da geçersiz sayar (`test_clue_echo_same_in_all_conditions`).
+- **Bedeli:** "Sonra, sonra" gibi tekrarlar ve cümleli cevaplar ("It cannot be determined.") da geçersiz.
+  Talimat "yalnızca bir kelime" dediği için kabul edildi.
+- **Pilot 2'de etkisi:** Qwen-7B ve Qwen-3B'de üç kural aynı sonucu veriyor (Qwen-3B TR'de `rehber` farklı).
+  Kumru EN'nin 30 cevabının hepsi cümle olduğu için `only_label`'da hepsi geçersiz (`label_at_start`'ta 13).
+
+| Pilot 2 | Kural | Kumru TR | Kumru EN | Qwen-7B TR | Qwen-7B EN |
+|---|---|---|---|---|---|
+| Geçersiz | rehber / label_at_start / only_label | 1 / 7 / 7 | 2 / 13 / 30 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Doğru | rehber / label_at_start / only_label | 11 / 7 / 7 | 12 / 7 / 0 | 17 / 17 / 17 | 19 / 19 / 19 |
+
+### Model ayarları
+
+- **Kumru `dtype: float32`:** Rehber'in kuralı ("Pilotta float16 ile anlamsız cevaplar gelirse float32'ye
+  geç"). Ayar yalnızca Kumru'da, `generation.dtype`'ın (float16) yerine geçer; 2B model float32'de T4'e sığar.
+  Pilot 1 ve 2'deki Kumru cevapları float16 iledir.
+- **Turkcell bitiş token'ı (`stop_tokens: ["<|im_end|>"]`):** Modelin `generation_config.json`'unda bitiş
+  token'ı `</s>` (id 2), ama sohbet şablonu her mesajı `<|im_end|>` ile bitiriyor; modelin kendi README'si de
+  üretimde `eos_token_id=<|im_end|>` veriyor. Bu verilmeseydi model cevabı yazdıktan sonra durmaz, 20 token'a
+  kadar devam ederdi ve `only_label` kuralında doğru cevaplar bile geçersiz sayılırdı; bu, modelin değil
+  bizim ayarımızın hatası olurdu. `<|im_end|>` modelin kendi bitiş token'larına **eklenir** (Turkcell'de
+  `[2, 48352]`); `stop_tokens` olmayan modellerde (Kumru, Qwen) üretim değişmez. Tokenizer'da olmayan bir
+  token yazılırsa kod hata verir.
+- **Turkcell:** `TURKCELL/Turkcell-LLM-7b-v1`, revision `c84d2a719b909041f3a0e9c54f5bc4b4955bb31a`,
+  Apache-2.0, izin gerektirmiyor; Mistral-7B tabanlı, Türkçe talimat verisiyle ince ayarlı; 4-bit (NF4).
+  Örnekleme ayarı ya da `repetition_penalty` içermiyor.
+- **Sürümler:** Notebook 04 artık `transformers` ve `bitsandbytes`'ı `requirements-colab.txt`'teki
+  sürümlerle kuruyor (Colab, Pilot 1 ile Pilot 2 arasında transformers'ı 5.24.0'dan 5.24.1'e güncelledi).
+- **Notebook 04:** `RUN = "pilot3"` (cevaplar `pilot3_kumru.jsonl`, `pilot3_turkcell.jsonl`),
+  `PROMPTS = "pilot2"`, `MODELS = ["kumru", "turkcell"]`; modeller tek hücrede `MODELS` sırasıyla çalışıyor.
+
+**Not (notebook 05):** `scoring.label_at_start` ayarı `scoring.rule` oldu ve `config.yaml`'a `turkcell`
+eklendi; Pilot 2 bölümünün kurulum hücresi (`label_at_start` ve `list(cfg["models"])`) bugünkü config ile
+yeniden çalışmaz. Çıktılar kayıtlı; Pilot 3 bölümü yeni ayarla yazılmalı.

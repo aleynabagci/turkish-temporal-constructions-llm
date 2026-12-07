@@ -45,8 +45,10 @@ def load_model(
 
 def load_from_config(model_cfg: dict, gen_cfg: dict) -> tuple:
     """config.yaml'daki model ve üretim ayarlarıyla load_model'i çağırır."""
+    # Modelin kendi dtype ayarı varsa (Pilot 3: Kumru float32) generation.dtype'ın yerine geçer.
+    dtype = model_cfg.get("dtype", gen_cfg["dtype"])
     return load_model(
-        model_cfg["name"], model_cfg["revision"], gen_cfg["dtype"], model_cfg.get("quantization")
+        model_cfg["name"], model_cfg["revision"], dtype, model_cfg.get("quantization")
     )
 
 
@@ -57,8 +59,23 @@ def free_gpu_memory() -> None:
     torch.cuda.empty_cache()
 
 
-def generate_one(tok, model, system: str, user: str, gen_cfg: dict) -> tuple[str, float]:
+def stop_token_ids(tok, model, stop_tokens: list[str]) -> list[int]:
+    """Modelin bitiş token'larına config'deki stop_tokens'ı ekler; kimlik listesi döndürür."""
+    eos = model.generation_config.eos_token_id
+    ids = [] if eos is None else [eos] if isinstance(eos, int) else list(eos)
+    for token in stop_tokens:
+        token_id = tok.convert_tokens_to_ids(token)
+        assert token_id != tok.unk_token_id, f"{token} tokenizer'da yok"
+        ids.append(token_id)
+    return ids
+
+
+def generate_one(
+    tok, model, system: str, user: str, gen_cfg: dict, stop_tokens: list[str] | None = None
+) -> tuple[str, float]:
     """Sohbet şablonuyla tek cevap üretir; yalnızca yeni token'ları çözer, süreyi saniye verir."""
+    # stop_tokens yalnızca config'de verilen modelde (Turkcell) kullanılır; ötekiler değişmez.
+    extra = {"eos_token_id": stop_token_ids(tok, model, stop_tokens)} if stop_tokens else {}
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     inputs = tok(text, return_tensors="pt", add_special_tokens=False).to(model.device)
@@ -76,6 +93,7 @@ def generate_one(tok, model, system: str, user: str, gen_cfg: dict) -> tuple[str
             temperature=None,
             top_p=None,
             top_k=None,
+            **extra,
         )
     seconds = time.perf_counter() - start
 
@@ -104,7 +122,9 @@ def run_model(prompts: list[dict], model_key: str, cfg: dict, out_path: str | Pa
     for prompt in prompts:
         if prompt["prompt_id"] in done:
             continue
-        raw_response, seconds = generate_one(tok, model, prompt["system"], prompt["user"], gen_cfg)
+        raw_response, seconds = generate_one(
+            tok, model, prompt["system"], prompt["user"], gen_cfg, model_cfg.get("stop_tokens")
+        )
         results.append(
             {
                 **prompt,
@@ -135,7 +155,9 @@ def check_determinism(rows: list[dict], model_key: str, cfg: dict) -> list[str]:
     tok, model = load_from_config(model_cfg, gen_cfg)
     changed = []
     for row in rows:
-        again, _ = generate_one(tok, model, row["system"], row["user"], gen_cfg)
+        again, _ = generate_one(
+            tok, model, row["system"], row["user"], gen_cfg, model_cfg.get("stop_tokens")
+        )
         if again != row["raw_response"]:
             changed.append(row["prompt_id"])
     del tok, model
