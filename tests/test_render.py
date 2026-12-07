@@ -16,13 +16,16 @@ CHAIN = {
     "answer": "sonra",
 }
 
+# Soru satırı + cevap satırı (Pilot 2 şablonları).
 Q_TR = (
-    "Soru: Deniz, Ali'den önce mi geldi, sonra mı? "
-    "Yalnızca şu kelimelerden birini yazın: önce, sonra, belirlenemez."
+    "Soru: Deniz, Ali'den önce mi geldi, sonra mı? Soruyu tekrar etme. "
+    "Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.\n"
+    "Cevap:"
 )
 Q_EN = (
-    "Question: Did Deniz arrive before or after Ali? "
-    "Write only one of these: before, after, cannot be determined."
+    "Question: Did Deniz arrive before or after Ali? Do not repeat the question. "
+    "Write only one of these: before, after, cannot be determined.\n"
+    "Answer:"
 )
 SYS_TR = "Sen mantık sorularını yanıtlayan bir asistansın. Yalnızca istenen kelimeyi yaz."
 SYS_EN = "You are an assistant that answers logic questions. Write only the requested word."
@@ -49,10 +52,37 @@ def test_tr_c_exact() -> None:
     expected = (
         "Ali gelmeden önce Burcu geldi. Cem gelmeden önce Ali geldi. "
         "Deniz gelmeden önce Cem geldi.\n"
-        "Soru: Deniz, Ali'den önce mi geldi, sonra mı? "
-        "Yalnızca şu kelimelerden birini yazın: önce, sonra, belirlenemez."
+        "Soru: Deniz, Ali'den önce mi geldi, sonra mı? Soruyu tekrar etme. "
+        "Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.\n"
+        "Cevap:"
     )
     assert render_user(CHAIN, "tr", "C", CFG) == expected
+
+
+@pytest.mark.parametrize(
+    ("lang", "question", "cue"),
+    [
+        (
+            "tr",
+            "Soru: Deniz, Ali'den önce mi geldi, sonra mı? Soruyu tekrar etme. "
+            "Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.",
+            "Cevap:",
+        ),
+        (
+            "en",
+            "Question: Did Deniz arrive before or after Ali? Do not repeat the question. "
+            "Write only one of these: before, after, cannot be determined.",
+            "Answer:",
+        ),
+    ],
+)
+def test_answer_cue_line(lang: str, question: str, cue: str) -> None:
+    """Mesaj üç satır olmalı (ipuçları, soru, cevap); son iki satır üç koşulda aynı olmalı."""
+    for cond in ["A", "B", "C"]:
+        lines = render_user(CHAIN, lang, cond, CFG).split("\n")
+        assert len(lines) == 3
+        assert lines[1] == question
+        assert lines[2] == cue
 
 
 def test_chain_case_six_records() -> None:

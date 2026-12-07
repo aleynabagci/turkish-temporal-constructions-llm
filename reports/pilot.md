@@ -138,3 +138,43 @@ Cümle biçiminde olup kuralla insanın aynı okuduğu cevaplar: Kumru TR "Ali, 
 5. Kural e (Kumru TR/EN, Qwen EN):
 6. `max_new_tokens: 20` (Kumru EN'de 21/30 cevap kesilmiş görünüyor):
 7. Diğer:
+
+## Pilot 2 için yapılan değişiklikler
+
+Yalnızca kullanıcı mesajının soru kısmı değişti. Vakalar (`data/cases/pilot_cases.jsonl`), ipucu
+kalıpları, ipuçlarının sırası, sistem mesajları ve gold etiketleri Pilot 1 ile aynı. Yeni metinler
+`data/prompts/pilot2_prompts.jsonl` dosyasında (60 satır, `P01-tr-A` … `P10-en-C`). Pilot 1
+dosyalarına (`pilot_prompts.jsonl`, `data/responses/pilot_*.jsonl`, `pilot_scored.jsonl`) dokunulmadı.
+
+### Ne değişti
+
+| | Pilot 1 | Pilot 2 |
+|---|---|---|
+| TR soru | Soru: {Q1}, {Q2_den} önce mi geldi, sonra mı? Yalnızca şu kelimelerden birini yazın: önce, sonra, belirlenemez. | Soru: {Q1}, {Q2_den} önce mi geldi, sonra mı? **Soruyu tekrar etme.** Yalnızca şu kelimelerden birini **Türkçe olarak** yazın: önce, sonra, belirlenemez. |
+| EN soru | Question: Did {Q1} arrive before or after {Q2}? Write only one of these: before, after, cannot be determined. | Question: Did {Q1} arrive before or after {Q2}? **Do not repeat the question.** Write only one of these: before, after, cannot be determined. |
+| Cevap satırı | yok | TR `Cevap:`, EN `Answer:` (`config.yaml` → `prompts.answer_cue`) |
+| Mesaj yapısı | ipuçları ⏎ soru | ipuçları ⏎ soru ⏎ cevap satırı |
+
+### Neden (Pilot 1 gözlemleri)
+
+- **"Soruyu tekrar etme" / "Do not repeat the question":** Kumru EN'de 28/30 cevap soruyu kendi
+  cümlesiyle yeniden yazıyordu ("Did X arrive before Y? Write only one of these…"). Bunların 13'ü
+  geçersiz sayıldı (Kumru EN geçersiz %43,3, kural a), 14'ü ise "before"ı sorudan aldığı için geçerli
+  sayıldı ama insan cevap saymaz; Kumru EN'deki "before" %100 (kural e) büyük ölçüde buradan geliyor.
+  Tekrar aynı zamanda 20 token sınırını dolduruyor (Kumru EN'de 21/30 cevap kesilmiş görünüyor).
+- **"Türkçe olarak":** Qwen TR metinlere 7/30 kez İngilizce cevap verdi ("after" ×5, "afternoon" ×2);
+  Qwen TR geçersiz %23,3 (kural a).
+- **Cevap satırı (`Cevap:` / `Answer:`):** Mesaj soruyla bitince model devam metni olarak soruyu ya da
+  ipuçlarını sürdürüyordu (Kumru'da 4 cevap bir ipucu cümlesini birebir tekrar ediyor). Mesajın son satırı
+  cevap satırı olunca modelden beklenen bir sonraki metin cevabın kendisidir.
+
+### Üç koşulda aynı
+
+Soru satırı, cevap satırı ve sistem mesajı aynı vaka ve dilde A, B, C koşullarında karakteri karakterine
+aynıdır; koşullar arasında hâlâ yalnızca ipucu cümlelerinin kalıbı değişir. Bu, `tests/test_render.py`'de
+elle yazılmış beklenen metinlerle sınanıyor (`test_chain_case_six_records`, `test_answer_cue_line`).
+Ayrıca 60 Pilot 2 metni Pilot 1 metinleriyle karşılaştırıldı: `prompt_id`, `system`, `gold` ve ipucu
+paragrafı aynı; fark yalnızca soru satırı ve eklenen cevap satırında.
+
+Değişmeyenler: `generation` ayarları (`max_new_tokens: 20` dahil) ve puanlama kuralları; bunlar
+"Açık kararlar"da ekibin kararına bırakıldı.

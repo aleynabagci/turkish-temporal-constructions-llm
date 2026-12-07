@@ -26,13 +26,15 @@ def render_question(case: dict, lang: str, cfg: dict) -> str:
 
 
 def render_user(case: dict, lang: str, condition: str, cfg: dict) -> str:
-    """Kullanıcı mesajını yazar: ipuçları tek paragraf, ardından soru satırı."""
+    """Kullanıcı mesajını yazar: ipuçları tek paragraf, ardından soru satırı ve cevap satırı."""
     prompts = cfg["prompts"]
     # İpuçlarının sırası vaka kaydındaki sıradır; koşullar arasında değişmez.
     clues = prompts["clue_sep"].join(
         render_clue(x, y, lang, condition, cfg) for x, y in case["clues"]
     )
-    return clues + prompts["user_sep"] + render_question(case, lang, cfg)
+    # Soru ve cevap satırı üç koşulda da aynıdır; yalnızca ipucu kalıbı değişir.
+    lines = [clues, render_question(case, lang, cfg), prompts["answer_cue"][lang]]
+    return prompts["user_sep"].join(lines)
 
 
 def gold_label(answer: str, lang: str, cfg: dict) -> str:

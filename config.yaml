@@ -80,16 +80,24 @@ prompts:
       B: "After {X} arrived, {Y} arrived."
       C: "Before {Y} arrived, {X} arrived."
   # Soru [Q1, Q2]; {Q2_den}: Q2'nin ayrılma hali biçimi.
+  # Pilot 2: "Soruyu tekrar etme" (Kumru EN soruyu yeniden yazıyordu) ve TR'de "Türkçe olarak"
+  # (Qwen TR metinlere İngilizce cevap veriyordu) eklendi.
   question:
-    tr: "Soru: {Q1}, {Q2_den} önce mi geldi, sonra mı? Yalnızca şu kelimelerden birini yazın: önce, sonra, belirlenemez."
-    en: "Question: Did {Q1} arrive before or after {Q2}? Write only one of these: before, after, cannot be determined."
+    tr: "Soru: {Q1}, {Q2_den} önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez."
+    en: "Question: Did {Q1} arrive before or after {Q2}? Do not repeat the question. Write only one of these: before, after, cannot be determined."
+  # Cevap satırı (Pilot 2): kullanıcı mesajının son satırı; model cevabını bunun ardından yazar.
+  answer_cue:
+    tr: "Cevap:"
+    en: "Answer:"
   system:
     tr: "Sen mantık sorularını yanıtlayan bir asistansın. Yalnızca istenen kelimeyi yaz."
     en: "You are an assistant that answers logic questions. Write only the requested word."
-  # Kullanıcı mesajı = ipuçları (aralarında clue_sep) + user_sep + soru satırı.
+  # Kullanıcı mesajı = ipuçları (aralarında clue_sep) + user_sep + soru satırı + user_sep + cevap satırı.
   clue_sep: " "
   user_sep: "\n"
+  # Pilot 1 metinleri eski şablonlarla (cevap satırı olmadan) üretildi; dosya olduğu gibi kalır.
   pilot_file: pilot_prompts.jsonl
+  pilot2_file: pilot2_prompts.jsonl
 
 # Modeller (Aşama 6). revision: Hugging Face'teki 40 karakterlik commit kodu; modeller her zaman
 # bu kodla yüklenir, böylece deney aynı ağırlıklarla tekrarlanabilir.
