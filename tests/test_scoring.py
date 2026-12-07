@@ -1,6 +1,7 @@
 """Puanlama kuralının testleri; Aşama Rehberi'ndeki 16 satırlık tablo ve elle yazılmış kayıtlar."""
 
 import copy
+import unicodedata
 
 import pytest
 
@@ -48,6 +49,20 @@ def test_turkish_capital_i() -> None:
     assert normalize("ISIK", "tr") == "ısık"
     # İngilizcede değiştirme yapılmaz.
     assert normalize("DETERMINED", "en") == "determined"
+
+
+def test_nfd_once() -> None:
+    """NFD'de "ö" iki parçadır ("o" + birleşik iki nokta); işaret silinmemeli."""
+    response = unicodedata.normalize("NFD", "önce")
+    assert response != "önce"  # gerçekten iki parçalı biçim
+    assert score(response, "tr", CFG) == ("önce", True)
+
+
+def test_nfd_belirlenemez() -> None:
+    """NFD'de "İ" = "I" + birleşik nokta; I -> ı değiştirmesinden önce birleştirilmeli."""
+    response = unicodedata.normalize("NFD", "BELİRLENEMEZ")
+    assert response != "BELİRLENEMEZ"  # gerçekten iki parçalı biçim
+    assert score(response, "tr", CFG) == ("belirlenemez", True)
 
 
 def test_normalize_punctuation_and_spaces() -> None:
