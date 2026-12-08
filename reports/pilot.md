@@ -156,15 +156,24 @@ bulgu değildir.
    transformers'ı 5.24.0'dan 5.24.1'e güncellemişti; sürüm sabitlenmezse tam deney farklı bir sürümle çalışabilir.
 5. **Deney bu ayarlarla dondurulur** (git etiketi `deney-dondur`).
 
-<!-- Ekip dolduracak. -->
+### Pilot 1'in açık maddeleri
 
-1. Kural a (Kumru EN %43,3; Qwen TR %23,3):
-2. Kural b:
-3. Kural c (20 + 5 cevap):
-4. Kural d (Qwen A: TR 2/10, EN 3/10):
-5. Kural e (Kumru TR/EN, Qwen EN):
-6. `max_new_tokens: 20` (Kumru EN'de 21/30 cevap kesilmiş görünüyor):
-7. Diğer:
+Pilot 1'den sonra açık bırakılan maddeler Pilot 2 ve 3'te ele alındı; son hâlleri yukarıdaki
+kararlarda.
+
+1. Kural a (Kumru EN %43,3; Qwen TR %23,3): Pilot 2'de prompt değişti ("Soruyu tekrar etme",
+   "Türkçe olarak", cevap satırı). Qwen-3B yerine Qwen-7B geldi (karar 1). Kumru'nun geçersiz
+   oranı bulgu olarak raporlanacak (karar 2).
+2. Kural b: Tetiklenmedi; karar gerekmedi.
+3. Kural c (20 + 5 cevap): Puanlama `only_label` oldu (karar 3).
+4. Kural d (Qwen A: TR 2/10, EN 3/10): Qwen-7B'ye geçildi (karar 1).
+5. Kural e (Kumru TR/EN, Qwen EN): Qwen EN'deki "after" ağırlığı Qwen-7B'de yok (EN'de en sık
+   etiket %46,7). Kumru TR'nin hep "önce" yazması float32'de de değişmedi; Turkcell ölçütleri
+   geçmediği için Kumru kaldı ve bu bulgu olarak raporlanacak (karar 2).
+6. `max_new_tokens: 20` (Kumru EN'de 21/30 cevap kesilmiş görünüyor): Ayrı bir karar verilmedi;
+   değer 20 olarak kaldı. `only_label` kuralında cevap tek bir etiket olmalı; uzun cevaplar
+   kesilmese de geçersiz sayılır.
+7. Diğer: —
 
 ## Pilot 2 için yapılan değişiklikler
 
@@ -399,7 +408,8 @@ Kuralın kararı (geçerli mi, hangi etiket) insanınkiyle karşılaştırıldı
 
 ### Açık kararlar (Pilot 2)
 
-<!-- Ekip dolduracak. -->
+Pilot 2'den sonraki kararlar "Pilot 3 hazırlığı (Aleyna)" → "Kararlar" bölümünde; son kararlar
+raporun başındaki "Açık kararlar" bölümünde.
 
 ## Pilot 3 hazırlığı (Aleyna)
 

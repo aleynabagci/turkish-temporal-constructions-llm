@@ -105,34 +105,22 @@ models:
   kumru:
     name: vngrs/Kumru-2B
     revision: 0b3cf37f657ef4013bdc99598545f5d317bd7397
-    # Pilot 3: Rehber'in kuralı ("float16 ile anlamsız cevap gelirse float32'ye geç"). Pilot 1 ve 2
-    # float16 ile çalıştı; Kumru TR'de tek kelimelik cevapların hepsi "önce" idi. dtype yalnızca bu
-    # modelde generation.dtype'ın yerine geçer; 2B model float32'de de T4'e sığar (~9 GB).
-    dtype: float32
-  qwen:
-    name: Qwen/Qwen2.5-3B-Instruct
-    revision: aa8e72537993ba99e69dfaafa59ed015b17504d1
-  # Yedek plan (proje planı Bölüm 6): Qwen-3B pilotta A koşulunda iki dilde de 10'da 4 ya da daha
-  # az doğru yaptı; Pilot 2'de 7B de denenir. float16 ile ~15 GB, T4'e sığmaz; 4-bit (NF4) ile
-  # ~5,5 GB. quantization ayarı yalnızca bu modelde var; öteki modeller float16 yüklenir.
+    # Pilot 3'te float32 denendi (Rehber: "float16 ile anlamsız cevap gelirse float32'ye geç"):
+    # 60 cevabın hiçbiri değişmedi, üretim ~2 kat yavaşladı. Karar: float16 (generation.dtype).
+    # Modele özel dtype ayarı (src/run_models.py → load_from_config) kodda duruyor; burada kullanılmıyor.
+  # Çok dilli model (karar: reports/pilot.md → "Açık kararlar"). Qwen2.5-3B kural d'yi tetikledi
+  # (A koşulunda iki dilde de 10'da 4 ya da daha az doğru); 7B'ye geçildi. float16 ile ~15 GB,
+  # T4'e sığmaz; 4-bit (NF4) ile ~5,5 GB. quantization ayarı yalnızca bu modelde var.
   qwen7b:
     name: Qwen/Qwen2.5-7B-Instruct
     revision: a09a35458c702b33eeacc393d103063234e8bc28
     quantization:
       load_in_4bit: true
       bnb_4bit_quant_type: nf4
-  # Pilot 3: Kumru'nun yedeği (Türkçe model). Ölçütler ve karar kuralı reports/pilot.md'de.
-  # Mistral-7B tabanlı; 4-bit ile T4'e sığar. Modelin generation_config.json'unda bitiş token'ı </s>
-  # (id 2), ama sohbet şablonu her mesajı <|im_end|> ile bitirir; model README'si de üretimde
-  # eos_token_id=<|im_end|> veriyor. stop_tokens verilmezse model cevaptan sonra durmaz ve 20 token'a
-  # kadar başka metin yazar. stop_tokens, modelin kendi bitiş token'larına eklenir.
-  turkcell:
-    name: TURKCELL/Turkcell-LLM-7b-v1
-    revision: c84d2a719b909041f3a0e9c54f5bc4b4955bb31a
-    quantization:
-      load_in_4bit: true
-      bnb_4bit_quant_type: nf4
-    stop_tokens: ["<|im_end|>"]
+  # Deney dondurulurken çıkarıldı (ayarları git geçmişinde, commit 4050aa3):
+  # - qwen: Qwen/Qwen2.5-3B-Instruct (Pilot 1 ve 2).
+  # - turkcell: TURKCELL/Turkcell-LLM-7b-v1, 4-bit, stop_tokens ["<|im_end|>"] (Pilot 3; ölçütleri
+  #   geçmedi). stop_tokens desteği kodda duruyor.
 
 # Üretim ayarları (Aşama 6); bütün modeller için aynı.
 generation:

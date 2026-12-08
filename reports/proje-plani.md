@@ -53,8 +53,10 @@ Aşağıdakiler deney öncesi beklentilerdir; sonuçlar bunları doğrulayabilir
   koşulunda olacak.
 - **H2:** A, B ve C arasındaki fark Türkçede İngilizceden daha büyük olacak.
 - **H3:** Türkçe uyarlanmış model, çok dilli modele göre yapılar arasında daha az fark
-  gösterecek. Modeller arasında küçük bir boyut farkı (2B / 3B) olduğu için bu karşılaştırma
-  dikkatli yorumlanacak.
+  gösterecek. Modeller arasında büyük bir boyut farkı (2B / 7B) ve sayısal biçim farkı
+  (float16 / 4-bit) olduğu için bu karşılaştırma dikkatli yorumlanacak. Pilotta Kumru biçim
+  talimatına çoğunlukla uymadı; geçersiz cevap çok olursa H3 test edilemeyebilir
+  (`reports/pilot.md` → "Açık kararlar").
 - **H4:** "Belirlenemez" vakalarında modeller sık sık tahmin yürütecek.
 
 *Kaynak: Proje Tanımı.*
@@ -142,10 +144,11 @@ değişir. Pilot 1 metinleri ve cevapları değiştirilmeden saklanır (`pilot_p
 | Kısa ad | Tam ad | Tür | Boyut | Lisans | Erişim yöntemi |
 |---|---|---|---|---|---|
 | `kumru` | `vngrs/Kumru-2B` | Türkçe uyarlanmış, instruct | 2B | Apache-2.0 | Hugging Face'ten açık ağırlık; Google Colab (T4 GPU) üzerinde `transformers` ile; izin gerektirmez |
-| `qwen` | `Qwen/Qwen2.5-3B-Instruct` | Çok dilli, instruct | 3B | qwen-research | Hugging Face'ten açık ağırlık; Google Colab (T4 GPU) üzerinde `transformers` ile; izin gerektirmez |
+| `qwen7b` | `Qwen/Qwen2.5-7B-Instruct` | Çok dilli, instruct | 7B (4-bit, NF4) | Apache-2.0 | Hugging Face'ten açık ağırlık; Google Colab (T4 GPU) üzerinde `transformers` ve `bitsandbytes` ile; izin gerektirmez |
 
 **Üretim ayarları (iki model için aynı):** greedy çözümleme (`do_sample=False`),
-`max_new_tokens=20`, `float16`, her metin bir kez çalıştırılır. Greedy çözümlemede rastgelelik
+`max_new_tokens=20`, `float16` (Qwen-7B'de ağırlıklar 4-bit, hesaplama float16),
+`repetition_penalty=1.0`, her metin bir kez çalıştırılır. Greedy çözümlemede rastgelelik
 olmadığı için aynı metin her çalıştırmada aynı cevabı verir. Mesajlar her modelin kendi sohbet
 şablonuyla (`apply_chat_template`) biçimlendirilir.
 
@@ -163,7 +166,13 @@ kullanılır (Kumru değişmez). Model, pilotun genel başarısına göre seçil
 arasındaki farka bakılarak seçilmez. Karar ve gerekçesi `reports/pilot.md`'ye ve README'nin
 sınırlılıklar bölümüne yazılır.
 
-*Kaynak: Proje Kararları §2 ve §3; Aşama Rehberi Aşama 6 ve 7.*
+**Pilottan sonra karar (Aşama 7):** Yedek plan uygulandı. Qwen2.5-3B A koşulunda TR 2/10, EN
+3/10 doğru yaptı; yerine Qwen2.5-7B-Instruct (4-bit) geçti (A: TR 7/10, EN 8/10). Türkçe model
+Kumru-2B olarak kaldı, float16: Pilot 3'te float32 Kumru'nun cevaplarını değiştirmedi, yedek
+olarak denenen Turkcell-LLM-7b-v1 (4-bit) ölçütleri geçmedi. Kararlar yapılar arasındaki farka
+bakılmadan verildi; gerekçeleri `reports/pilot.md` → "Açık kararlar".
+
+*Kaynak: Proje Kararları §2 ve §3; Aşama Rehberi Aşama 6 ve 7; `reports/pilot.md`.*
 
 ## 7. Test seti ve puanlama
 
@@ -220,12 +229,18 @@ Puanlama ayrı bir dosyaya yazılır. Kural tam deneyden önce tanımlanır ve t
 1. Cevap küçük harfe çevrilir. Türkçede önce `İ → i` ve `I → ı` değiştirilir, sonra
    `lower()` uygulanır (İngilizcede bu değiştirme yapılmaz).
 2. Noktalama işaretleri boşluğa çevrilir, fazla boşluklar silinir.
-3. Metnin dilindeki üç etiket **tam kelime** olarak aranır (iki yanında harf olmamalı). Böylece
-   "önce", "önceden" içinde; "after", "afterwards" içinde eşleşmez.
-4. Tam olarak bir etiket bulunursa cevap o etikettir (geçerli). Hiç etiket yoksa ya da birden
-   fazla etiket varsa cevap geçersizdir.
+3. Baştaki cevap satırı kelimesi ("cevap" / "answer") atılır.
+4. Geriye kalan metin, metnin dilindeki üç etiketten **biriyle tam olarak aynıysa** cevap o
+   etikettir (geçerli). Etiketin yanında başka bir kelime varsa (cümle, ipucu ya da soru
+   tekrarı, iki etiket) cevap geçersizdir (`config.yaml` → `scoring.rule: only_label`).
 5. **Geçersiz cevaplar toplamda kalır ve yanlış sayılır:**
    `correct = valid and parsed == gold`.
+
+**Pilottan sonra değişti (Aşama 7):** Pilot 1'de etiket cevabın herhangi bir yerinde tam kelime
+olarak aranıyordu (tam olarak bir etiket varsa geçerli). Bu kural ve Pilot 2'de denenen "etiket
+başta" kuralı İngilizce ipucu tekrarlarını koşula göre farklı puanlıyordu ("After X arrived, Y
+arrived." geçerli, "X arrived before Y." geçersiz). `only_label` tekrarları üç koşulda da aynı
+biçimde geçersiz sayar. Ayrıntı: `reports/pilot.md`.
 
 İngilizce metne Türkçe etiketle verilen cevap geçersizdir. İngilizce etiketler puanlamada
 Türkçeye çevrilmez; doğru cevap metnin dilindedir.
@@ -266,12 +281,12 @@ Hücreler tam deneyden (Aşama 9) sonra doldurulacaktır. Her satırda toplam 50
 | kumru | en | A | | | | |
 | kumru | en | B | | | | |
 | kumru | en | C | | | | |
-| qwen | tr | A | | | | |
-| qwen | tr | B | | | | |
-| qwen | tr | C | | | | |
-| qwen | en | A | | | | |
-| qwen | en | B | | | | |
-| qwen | en | C | | | | |
+| qwen7b | tr | A | | | | |
+| qwen7b | tr | B | | | | |
+| qwen7b | tr | C | | | | |
+| qwen7b | en | A | | | | |
+| qwen7b | en | B | | | | |
+| qwen7b | en | C | | | | |
 
 *Kaynak: Aşama Rehberi Bölüm B (`reports/results.csv` biçimi) ve Aşama 9.*
 
@@ -332,8 +347,10 @@ eklendi).*
 - Üç yapı, Türkçedeki zaman ifadelerinin yalnızca bir kısmıdır ("-ince", "-ip" ve tarihli
   ifadeler kapsam dışı).
 - İngilizce karşılıklar anlamca denktir, ancak biçimce birebir aynı değildir.
-- İki küçük, açık ağırlıklı model test edilir; boyutları yakın ama aynı değildir (2B / 3B).
-  Büyük ticari modellerin sonuçları farklı olabilir.
+- İki küçük, açık ağırlıklı model test edilir; boyutları farklıdır (2B / 7B) ve çok dilli
+  model 4-bit sıkıştırmayla çalışır. Büyük ticari modellerin sonuçları farklı olabilir.
+- Türkçe model (Kumru-2B) pilotta biçim talimatına çoğunlukla uymadı (cümle, ipucu ya da soru
+  tekrarı); bu bir bulgu olarak raporlanır.
 - Olay sayısı, sunum sırası ve durum takibi gibi öteki zamansal değişkenler deneyin dışında
   tutulur.
 
@@ -345,8 +362,8 @@ eklendi).*
    bekleyen karar 1).
 2. **Planın hocaya gösterilme biçimi:** E-posta mı, derste mi? (Proje Kararları §3, bekleyen
    karar 2).
-3. **Qwen2.5-3B mi, Qwen2.5-7B (4-bit) mi?** Pilottan sonra Bölüm 6'daki kurala göre karar
-   verilecek.
+3. ~~**Qwen2.5-3B mi, Qwen2.5-7B (4-bit) mi?**~~ **Karar verildi (Aşama 7):** Qwen2.5-7B, 4-bit
+   (Bölüm 6).
 4. **Örnek vaka ile tam setteki V001:** Bölüm 4 ve 9'daki örnek, Aşama Rehberi'ndeki örnek
    kayıttır. Tam setin `V001` kimlikli vakası `seed: 42` ile üretileceği için bundan farklı
    olabilir. Plandaki örnek, biçimi göstermek içindir.
@@ -355,8 +372,8 @@ eklendi).*
    güncellenecek.
 6. **Revision kodları:** Modellerin 40 karakterlik revision kodları Aşama 6'da belirlenecek
    ve `config.yaml`'a yazılacak.
-7. **Sayısal hassasiyet:** Pilotta `float16` ile anlamsız cevaplar gelirse `float32`'ye
-   geçilecek; bu karar yalnızca pilotta verilir.
+7. ~~**Sayısal hassasiyet:**~~ **Karar verildi (Aşama 7):** Pilot 3'te Kumru float32 ile
+   denendi; 60 cevabın hiçbiri değişmedi. Deney `float16` ile yapılır.
 8. **Başlık sayısı:** Rehber "hocanın 8 başlığı" diyor ve 9 kalem sayıyor; "grup" ile
    "proje ve çalışma başlığı" tek başlıkta (Bölüm 1) birleştirildi.
 
