@@ -129,6 +129,33 @@ Cümle biçiminde olup kuralla insanın aynı okuduğu cevaplar: Kumru TR "Ali, 
 
 ## Açık kararlar
 
+### Kararlar (Pilot 1–3'ten sonra, ekip)
+
+Gerekçelerin hiçbiri yapılar (A/B/C) arasındaki farka dayanmıyor. Yalnızca geçersiz cevap oranı, kullanılan
+etiketler, A koşulundaki (temel çizgi) doğru sayısı ve cevapların değişip değişmediği kullanıldı. Pilot sonuçları
+bulgu değildir.
+
+1. **Çok dilli model: `Qwen/Qwen2.5-7B-Instruct`, 4-bit (NF4).** Gerekçe kural d: Qwen2.5-3B A koşulunda iki
+   dilde de ≤ 4/10 doğru yaptı (Pilot 1 ve 2: TR 2/10, EN 3/10). Qwen-7B Pilot 2'de A'da TR 7/10, EN 8/10 doğru
+   yaptı. `only_label` kuralıyla yeniden puanlandığında da (Pilot 3) iki dilde geçersiz cevabı 0/30, üç etiketi
+   de kullanıyor; Pilot 3 ölçütlerinin üçünü de geçiyor.
+2. **Türkçe model: `vngrs/Kumru-2B` kalıyor, float16.** Gerekçe Pilot 3'ün karar kuralı ("ikisi de geçemezse
+   Kumru kalır"): Kumru float32 ve Turkcell-LLM-7b-v1 (4-bit) ölçütlerin hiçbirini hiçbir dilde geçmedi.
+   Turkcell'in geçersiz oranı TR'de 30/30, EN'de 27/30 (EN'deki geçersizlerin hepsi Türkçe yazılmış).
+   float32, Kumru'nun 60 cevabının hiçbirini değiştirmedi (Pilot 2 float16 ile karakteri karakterine aynı) ve
+   metin başına üretimi yaklaşık iki kat yavaşlattı (0,25 → 0,54 sn). Bu yüzden Pilot 1 ve 2'deki gibi float16
+   kullanılır. Kumru'nun biçim talimatına uymaması **bulgu olarak raporlanacak**: TR'de geçersiz oranı %23,3 ve
+   geçerli cevapların hepsi "önce" (23/23). EN'de 30 cevabın 30'u geçersiz (soru/ipucu tekrarı ya da cümle). Bu
+   yüzden Kumru'nun yapılar arasındaki farkı ölçülemeyebilir; **H3 test edilemeyebilir**.
+3. **Puanlama: `only_label`** (baştaki "Cevap:"/"Answer:", noktalama ve boşluk dışında cevap yalnızca tek bir
+   etiket). Gerekçe: `label_at_start` EN B/C kalıbındaki ipucu tekrarlarını ("After X arrived, Y arrived.")
+   geçerli, A kalıbındakileri geçersiz sayıyordu. `only_label` tekrarları üç kalıpta da aynı biçimde
+   puanlıyor. Talimat "yalnızca bir kelime" diyor. Qwen-7B'de üç kural da aynı sonucu veriyor.
+4. **Sürümler: `transformers` 5.24.1, `bitsandbytes` 0.50.2** (`requirements-colab.txt`; notebook 04 bunları
+   Colab'da kuruyor). Gerekçe: Pilot 2 ve 3 bu sürümlerle çalıştı. Colab, Pilot 1 ile Pilot 2 arasında
+   transformers'ı 5.24.0'dan 5.24.1'e güncellemişti; sürüm sabitlenmezse tam deney farklı bir sürümle çalışabilir.
+5. **Deney bu ayarlarla dondurulur** (git etiketi `deney-dondur`).
+
 <!-- Ekip dolduracak. -->
 
 1. Kural a (Kumru EN %43,3; Qwen TR %23,3):
@@ -430,3 +457,123 @@ Kuralın kararı (geçerli mi, hangi etiket) insanınkiyle karşılaştırıldı
 **Not (notebook 05):** `scoring.label_at_start` ayarı `scoring.rule` oldu ve `config.yaml`'a `turkcell`
 eklendi; Pilot 2 bölümünün kurulum hücresi (`label_at_start` ve `list(cfg["models"])`) bugünkü config ile
 yeniden çalışmaz. Çıktılar kayıtlı; Pilot 3 bölümü yeni ayarla yazılmalı.
+
+## Pilot 3 sonuçları
+
+**Notebook:** `notebooks/05_pilot.ipynb` → "Pilot 3" bölümü (kendi kurulum hücresiyle bağımsız çalışır; Pilot 1 ve
+Pilot 2 hücreleri yeniden çalıştırılmadı) · **Çıktı:** `data/scored/pilot3_scored.jsonl` (180 satır, `only_label`)
+
+> Pilot sonuçları **bulgu değildir** (10 vaka). Ölçütler yapı farklarına bakılmadan değerlendirildi. Bu bölüm karar vermez.
+
+### Ne yapıldı
+
+- 180 ham cevap güncel kuralla (`score_file`, `scoring.rule: only_label`) puanlandı: `pilot3_kumru` (Kumru-2B,
+  float32), `pilot3_turkcell` (Turkcell-LLM-7b-v1, 4-bit) ve karşılaştırma için `pilot2_qwen7b` (Qwen2.5-7B,
+  4-bit; **Pilot 2 cevapları**, yeniden çalıştırılmadı). Her kaydın `user` ve `gold` alanının `pilot2_prompts.jsonl`
+  ile aynı olduğu kontrol edildi; ham cevaplar değişmedi.
+- Kumru'nun float32 ile çalıştığı notebook 04'ün ayar tablosunda görülüyor (`kumru … float32`); metin başına
+  üretim süresi de float16'ya göre iki katı (aşağıda).
+
+### Doğru sayısı ve geçersiz cevaplar (model × dil × koşul)
+
+| Model | Dil | A doğru | B doğru | C doğru | A geç. | B geç. | C geç. | Toplam doğru /30 | Toplam geç. /30 |
+|---|---|---|---|---|---|---|---|---|---|
+| Kumru (float32) | tr | 3 | 1 | 3 | 2 | 4 | 1 | 7 | 7 |
+| Kumru (float32) | en | 0 | 0 | 0 | 10 | 10 | 10 | 0 | 30 |
+| Turkcell (4-bit) | tr | 0 | 0 | 0 | 10 | 10 | 10 | 0 | 30 |
+| Turkcell (4-bit) | en | 0 | 0 | 1 | 10 | 9 | 8 | 1 | 27 |
+| Qwen-7B (4-bit, Pilot 2) | tr | 7 | 6 | 4 | 0 | 0 | 0 | 17 | 0 |
+| Qwen-7B (4-bit, Pilot 2) | en | 8 | 4 | 7 | 0 | 0 | 0 | 19 | 0 |
+
+### Etiket dağılımı (geçerli cevaplar)
+
+Gold dağılımı her model × dilde (30 metin): önce/before 12, sonra/after 9, belirlenemez/cannot be determined 9.
+
+| Model | Dil | önce/before | sonra/after | belirlenemez/cbd | Geçerli |
+|---|---|---|---|---|---|
+| Kumru | tr | 23 | 0 | 0 | 23 |
+| Kumru | en | 0 | 0 | 0 | 0 |
+| Turkcell | tr | 0 | 0 | 0 | 0 |
+| Turkcell | en | 3 | 0 | 0 | 3 |
+| Qwen-7B | tr | 23 | 5 | 2 | 30 |
+| Qwen-7B | en | 9 | 14 | 7 | 30 |
+
+### Üç ölçüt (dil başına)
+
+a: geçersiz oranı %20'nin altında · b: üç etiketin üçü de kullanılıyor · c: A koşulunda ≥ 5/10 doğru.
+
+| Model | Dil | Geçersiz | a | Kullanılan etiket | b | A doğru | c | Üçü de |
+|---|---|---|---|---|---|---|---|---|
+| Kumru (float32) | tr | 7/30 (%23,3) | ❌ | 1/3 | ❌ | 3/10 | ❌ | ❌ |
+| Kumru (float32) | en | 30/30 (%100) | ❌ | 0/3 | ❌ | 0/10 | ❌ | ❌ |
+| Turkcell (4-bit) | tr | 30/30 (%100) | ❌ | 0/3 | ❌ | 0/10 | ❌ | ❌ |
+| Turkcell (4-bit) | en | 27/30 (%90) | ❌ | 1/3 | ❌ | 0/10 | ❌ | ❌ |
+| Qwen-7B (4-bit, Pilot 2) | tr | 0/30 (%0) | ✅ | 3/3 | ✅ | 7/10 | ✅ | ✅ |
+| Qwen-7B (4-bit, Pilot 2) | en | 0/30 (%0) | ✅ | 3/3 | ✅ | 8/10 | ✅ | ✅ |
+
+- **Kumru float32** ve **Turkcell** hiçbir dilde hiçbir ölçütü geçmiyor (12 hücrenin 12'si ❌).
+- **Qwen-7B** yeni kuralla da iki dilde üç ölçütü geçiyor; 60 cevabının hepsi tek başına bir etiket olduğu için
+  `only_label` sonucu Pilot 2'deki (`label_at_start`) ile aynı.
+
+### Geçersiz cevap türleri
+
+Her geçersiz cevaba bir tür verildi; sıra: boş → soru/ipucu tekrarı (cevapta "?" ya da ilk cümle bu metnin bir
+ipucu cümlesi/soru satırı cümlesiyle birebir aynı) → yanlış dil → cümle (3+ kelime) → diğer. Otomatik
+sınıflandırma, 60'ar cevabın tam listesiyle elle kontrol edildi (notebook P3 Adım 4).
+
+| Model | Dil | Boş | Soru/ipucu tekrarı | Yanlış dil | Cümle | Diğer | Geçersiz |
+|---|---|---|---|---|---|---|---|
+| Kumru | tr | 0 | 2 | 0 | 4 | 1 | 7 |
+| Kumru | en | 0 | 24 (soru 8, ipucu 16) | 0 | 6 | 0 | 30 |
+| Turkcell | tr | 0 | 3 | 0 | 27 | 0 | 30 |
+| Turkcell | en | 0 | 0 | 27 | 0 | 0 | 27 |
+| Qwen-7B | tr / en | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**Kumru** (Pilot 2'deki cevaplarla aynı; aşağıda):
+
+- Soru tekrarı: P01-en-B "Did Ali arrive before or after Zeynep? Do not repeat the question.", P03-en-A "Did Cem
+  arrive before Selin?"
+- İpucu tekrarı: P02-tr-A "Ali, Burcu'dan önce geldi." (soru Ali–Zeynep), P05-en-A "Kaan arrived before Selin.
+  Selin arrived before Umut.", P01-en-C "Before Zeynep arrived, Ece arrived. Before Selin arrived" (kesik)
+- Cümle (10'unun hepsi sorulan çift hakkında): P01-tr-B "Ali, Zeynep'ten önce geldi.", P01-en-A "Ali arrived
+  before Zeynep.", P10-en-C "Before Selin, Deniz arrived."
+- Diğer: P02-tr-B "Ali"
+
+**Turkcell:**
+
+- Yanlış dil (EN metinlerin **27/27** geçersizi Türkçe; 13'ünün ilk cümlesi sorulan çift hakkında): P01-en-A
+  "Ali, Zeynep'ten önce geldi.", P01-en-B "Ali'nin Zeynep'ten önce gelip gelmediğini belirlemek için verilen
+  bilgileri analiz edelim:", P08-en-B "Cevap: önce.", P10-en-C "Selam."
+- Cümle (TR; 20'sinin ilk cümlesi sorulan çift hakkında): P01-tr-A "Ali, Zeynep'ten önce geldi.", P01-tr-B "Ali,
+  Zeynep'ten sonra geldi.", P05-tr-B "Kaan, Selin geldikten sonra geldi."
+- İpucu tekrarı: P04-tr-A "Ali, Deniz'den önce geldi." (soru Ali–Umut), P07-tr-A "Zeynep, Kaan'dan önce geldi.
+  Kaan, Mert'ten önce geldi", P08-tr-C "Cem gelmeden önce Selin geldi."
+- Turkcell'in yalnızca 3 cevabı tek başına bir etiket: P03-en-B, P03-en-C, P09-en-C ("before"; 1'i doğru).
+  TR metinlere hiç tek kelimelik cevap vermedi.
+
+### Kumru float16 (Pilot 2) ile float32 (Pilot 3)
+
+Aynı 60 metinde **değişen cevap: 0/60** — float32 cevapları float16 cevaplarıyla karakteri karakterine aynı.
+Bu yüzden güncel kuralla puanlar ve etiket dağılımı da aynı:
+
+| Dil | dtype | önce/before | sonra/after | belirlenemez/cbd | Geçerli | Doğru | A doğru |
+|---|---|---|---|---|---|---|---|
+| tr | float16 (P2) | 23 | 0 | 0 | 23 | 7 | 3 |
+| tr | float32 (P3) | 23 | 0 | 0 | 23 | 7 | 3 |
+| en | float16 (P2) | 0 | 0 | 0 | 0 | 0 | 0 |
+| en | float32 (P3) | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Biçim de aynı: TR'de 24 tek kelime ("önce" ×23, "Ali" ×1) ve 6 cümle; EN'de 30 cevabın 30'u cümle. Rehber'in
+kuralındaki "float32'ye geç" adımı Kumru'nun cevaplarını değiştirmedi; Kumru'nun "önce" eğilimi ve EN'deki
+tekrarlar float16'dan kaynaklanmıyor.
+
+### Süre
+
+| Model | `seconds` toplamı (60 metin) | Ortalama | 300 metin tahmini |
+|---|---|---|---|
+| Kumru-2B (float32) | 32,6 sn | 0,543 sn | ~163 sn (~2,7 dk) |
+| Turkcell-LLM-7b-v1 (4-bit) | 46,7 sn | 0,779 sn | ~234 sn (~3,9 dk) |
+| Qwen2.5-7B (4-bit, Pilot 2) | 18,2 sn | 0,304 sn | ~91 sn (~1,5 dk) |
+
+`seconds` yalnızca üretim süresidir; model yükleme dahil değildir. Notebook 04'ün yazdırdığı toplam süre Kumru
+99 sn, Turkcell 211 sn (`seconds` toplamından fazlası üretim dışındaki işler). Kumru'nun metin başına süresi float16'da 0,252 sn idi (Pilot 2). Süre bir sorun değil.
