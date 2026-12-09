@@ -66,4 +66,30 @@ diye UTF-8 (BOM'lu) yazıldı.
 
 ## Colab çalıştırması
 
+**Tarih:** 9 Aralık 2026 (cevaplardaki `run_at`: 10:29–10:39 UTC) · **Çalıştıran:** Aleyna ·
+**Notebook:** `notebooks/04_run_models_colab.ipynb` (çıktılarıyla; Pilot 3 çıktıları git geçmişinde)
+
+Ayarlar: `BRANCH = "asama-08-tam-deney"`, `RUN = "full"`, `PROMPTS = "full"`,
+`MODELS = ["kumru", "qwen7b"]`. Notebookta yalnızca ayar hücresi değişti; öteki hücrelerin kodu aynı.
+
+| | Kumru-2B | Qwen2.5-7B-Instruct |
+|---|---|---|
+| Yükleme | float16 | 4-bit NF4, hesaplama float16 |
+| Revision | `0b3cf37f…` (config ile aynı) | `a09a3545…` (config ile aynı) |
+| Cevap | 300 | 300 |
+| Boş cevap | 0 | 0 |
+| Üretim süresi | 163 sn (metin başına 0,54 sn) | 522 sn (metin başına 1,74 sn) |
+| Belirlenimcilik (ilk 5 metin ikinci kez) | değişen yok | değişen yok |
+
+- **GPU:** Tesla T4. Adım 3 indirme dahil yaklaşık 11 dk, belirlenimcilik yaklaşık 1 dk sürdü.
+- **Sürümler:** Python 3.13.16, torch 2.14.1+cu130, transformers 5.24.1, accelerate 1.16.0,
+  huggingface_hub 1.33.0, bitsandbytes 0.50.2 (`requirements-colab.txt` ile birebir).
+- **Kontrol hücresi:** geçti (prompt_id sırası, revision, cevapta prompt yok, boş cevap yok).
+- **Bilgisayarda yeniden kontrol:** iki dosyada da 300 satır; `prompt_id` sırası ve prompt alanları
+  (`system`, `user`, `gold` …) `full_prompts.jsonl` ile birebir; `model_name` ve `revision` config ile
+  aynı.
+- **Çıktılar:** `data/responses/full_kumru.jsonl`, `data/responses/full_qwen7b.jsonl` (ham, düzenlenmedi).
+
 ## Sorunlar
+
+Colab çalıştırmasında sorun çıkmadı (hata yok, bağlantı kesilmedi, yeniden başlatma gerekmedi).
