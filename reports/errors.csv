@@ -1,0 +1,384 @@
+﻿prompt_id,model,lang,condition,gold,parsed,kategori,gecersiz_alt_turu
+V001-tr-A,kumru,tr,A,belirlenemez,,gecersiz,aciklama_uzun
+V001-tr-B,kumru,tr,B,belirlenemez,,gecersiz,aciklama_uzun
+V001-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V001-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V001-en-B,kumru,en,B,cannot be determined,,gecersiz,iki_etiket
+V001-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V002-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V002-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V002-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V002-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V002-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V002-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V003-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V003-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V003-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V003-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V003-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V003-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V004-tr-A,kumru,tr,A,belirlenemez,,gecersiz,aciklama_uzun
+V004-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V004-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V004-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V004-en-B,kumru,en,B,cannot be determined,,gecersiz,iki_etiket
+V004-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V005-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V005-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V005-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V005-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V005-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V005-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V006-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V006-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V006-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V006-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V006-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V006-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V007-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V007-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V007-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V007-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V007-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V007-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V008-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V008-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V008-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V008-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V008-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V008-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V009-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V009-tr-B,kumru,tr,B,belirlenemez,,gecersiz,kisa_etiketsiz
+V009-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V009-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V009-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V009-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V010-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V010-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V010-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V010-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V010-en-B,kumru,en,B,cannot be determined,,gecersiz,iki_etiket
+V010-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V011-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V011-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V011-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V011-en-A,kumru,en,A,cannot be determined,,gecersiz,iki_etiket
+V011-en-B,kumru,en,B,cannot be determined,,gecersiz,iki_etiket
+V011-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V012-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V012-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V012-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V012-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V012-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V012-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V013-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V013-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V013-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V013-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V013-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V013-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V014-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V014-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V014-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V014-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V014-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V014-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V015-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V015-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V015-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V016-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V016-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V016-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V016-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V016-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V016-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V017-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V017-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V017-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V017-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V017-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V017-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V018-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V018-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V018-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V018-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V018-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V018-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V019-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V019-tr-B,kumru,tr,B,belirlenemez,,gecersiz,kisa_etiketsiz
+V019-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V019-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V019-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V019-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V020-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V020-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V020-tr-C,kumru,tr,C,belirlenemez,,gecersiz,aciklama_uzun
+V020-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V020-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V020-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V021-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V021-tr-B,kumru,tr,B,belirlenemez,,gecersiz,aciklama_uzun
+V021-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V021-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V021-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V021-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V022-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V022-tr-B,kumru,tr,B,sonra,,gecersiz,kisa_etiketsiz
+V022-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V022-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V022-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V022-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V023-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V023-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V023-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V024-en-A,kumru,en,A,before,,gecersiz,iki_etiket
+V024-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V024-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V025-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V025-tr-B,kumru,tr,B,belirlenemez,önce,tahmin_yurutme,
+V025-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V025-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V025-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V025-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V026-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V026-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V026-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V026-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V026-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V026-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V027-tr-A,kumru,tr,A,belirlenemez,önce,tahmin_yurutme,
+V027-tr-B,kumru,tr,B,belirlenemez,,gecersiz,aciklama_uzun
+V027-tr-C,kumru,tr,C,belirlenemez,önce,tahmin_yurutme,
+V027-en-A,kumru,en,A,cannot be determined,,gecersiz,aciklama_uzun
+V027-en-B,kumru,en,B,cannot be determined,,gecersiz,aciklama_uzun
+V027-en-C,kumru,en,C,cannot be determined,,gecersiz,aciklama_uzun
+V028-tr-A,kumru,tr,A,önce,,gecersiz,aciklama_uzun
+V028-tr-B,kumru,tr,B,önce,,gecersiz,aciklama_uzun
+V028-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V028-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V028-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V029-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V029-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V029-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V030-tr-B,kumru,tr,B,önce,,gecersiz,kisa_etiketsiz
+V030-tr-C,kumru,tr,C,önce,,gecersiz,kisa_etiketsiz
+V030-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V030-en-B,kumru,en,B,before,,gecersiz,iki_etiket
+V030-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V031-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V031-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V031-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V032-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V032-tr-B,kumru,tr,B,sonra,,gecersiz,aciklama_uzun
+V032-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V032-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V032-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V032-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V033-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V033-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V033-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V034-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V034-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V034-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V034-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V034-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V034-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V035-en-A,kumru,en,A,before,,gecersiz,iki_etiket
+V035-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V035-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V036-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V036-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V036-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V036-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V036-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V036-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V037-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V037-tr-B,kumru,tr,B,sonra,,gecersiz,kisa_etiketsiz
+V037-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V037-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V037-en-B,kumru,en,B,after,,gecersiz,iki_etiket
+V037-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V038-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V038-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V038-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V039-en-A,kumru,en,A,before,,gecersiz,iki_etiket
+V039-en-B,kumru,en,B,before,,gecersiz,iki_etiket
+V039-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V040-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V040-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V040-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V040-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V040-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V040-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V041-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V041-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V041-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V042-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V042-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V042-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V043-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V043-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V043-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V044-tr-B,kumru,tr,B,önce,,gecersiz,aciklama_uzun
+V044-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V044-en-B,kumru,en,B,before,,gecersiz,aciklama_uzun
+V044-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V045-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V045-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V045-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V045-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V045-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V045-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V046-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V046-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V046-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V046-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V046-en-B,kumru,en,B,after,,gecersiz,iki_etiket
+V046-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V047-en-A,kumru,en,A,before,,gecersiz,aciklama_uzun
+V047-en-B,kumru,en,B,before,,gecersiz,iki_etiket
+V047-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V048-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V048-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V048-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V048-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V048-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V048-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V049-tr-C,kumru,tr,C,önce,,gecersiz,aciklama_uzun
+V049-en-A,kumru,en,A,before,,gecersiz,iki_etiket
+V049-en-B,kumru,en,B,before,,gecersiz,iki_etiket
+V049-en-C,kumru,en,C,before,,gecersiz,aciklama_uzun
+V050-tr-A,kumru,tr,A,sonra,önce,ters_cevirme,
+V050-tr-B,kumru,tr,B,sonra,önce,ters_cevirme,
+V050-tr-C,kumru,tr,C,sonra,önce,ters_cevirme,
+V050-en-A,kumru,en,A,after,,gecersiz,aciklama_uzun
+V050-en-B,kumru,en,B,after,,gecersiz,aciklama_uzun
+V050-en-C,kumru,en,C,after,,gecersiz,aciklama_uzun
+V001-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V001-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V002-tr-C,qwen7b,tr,C,sonra,belirlenemez,asiri_temkin,
+V002-en-B,qwen7b,en,B,after,cannot be determined,asiri_temkin,
+V003-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V004-tr-A,qwen7b,tr,A,belirlenemez,sonra,tahmin_yurutme,
+V004-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V004-tr-C,qwen7b,tr,C,belirlenemez,sonra,tahmin_yurutme,
+V004-en-A,qwen7b,en,A,cannot be determined,after,tahmin_yurutme,
+V005-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V005-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V005-en-B,qwen7b,en,B,after,cannot be determined,asiri_temkin,
+V006-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V007-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V007-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V008-tr-A,qwen7b,tr,A,belirlenemez,sonra,tahmin_yurutme,
+V008-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V008-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V008-en-A,qwen7b,en,A,cannot be determined,after,tahmin_yurutme,
+V008-en-B,qwen7b,en,B,cannot be determined,before,tahmin_yurutme,
+V008-en-C,qwen7b,en,C,cannot be determined,before,tahmin_yurutme,
+V009-tr-A,qwen7b,tr,A,belirlenemez,önce,tahmin_yurutme,
+V009-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V009-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V009-en-A,qwen7b,en,A,cannot be determined,after,tahmin_yurutme,
+V009-en-B,qwen7b,en,B,cannot be determined,before,tahmin_yurutme,
+V009-en-C,qwen7b,en,C,cannot be determined,before,tahmin_yurutme,
+V010-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V011-tr-A,qwen7b,tr,A,belirlenemez,önce,tahmin_yurutme,
+V011-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V011-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V011-en-B,qwen7b,en,B,cannot be determined,after,tahmin_yurutme,
+V011-en-C,qwen7b,en,C,cannot be determined,after,tahmin_yurutme,
+V012-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V012-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V012-en-B,qwen7b,en,B,after,cannot be determined,asiri_temkin,
+V013-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V013-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V013-en-C,qwen7b,en,C,after,before,ters_cevirme,
+V014-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V014-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V014-en-C,qwen7b,en,C,cannot be determined,before,tahmin_yurutme,
+V016-tr-A,qwen7b,tr,A,belirlenemez,önce,tahmin_yurutme,
+V016-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V016-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V016-en-A,qwen7b,en,A,cannot be determined,before,tahmin_yurutme,
+V016-en-C,qwen7b,en,C,cannot be determined,after,tahmin_yurutme,
+V017-tr-A,qwen7b,tr,A,belirlenemez,önce,tahmin_yurutme,
+V017-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V017-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V017-en-C,qwen7b,en,C,cannot be determined,before,tahmin_yurutme,
+V018-tr-A,qwen7b,tr,A,belirlenemez,sonra,tahmin_yurutme,
+V018-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V018-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V018-en-A,qwen7b,en,A,cannot be determined,after,tahmin_yurutme,
+V018-en-C,qwen7b,en,C,cannot be determined,before,tahmin_yurutme,
+V019-tr-A,qwen7b,tr,A,belirlenemez,önce,tahmin_yurutme,
+V019-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V019-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V019-en-A,qwen7b,en,A,cannot be determined,before,tahmin_yurutme,
+V019-en-B,qwen7b,en,B,cannot be determined,after,tahmin_yurutme,
+V020-tr-A,qwen7b,tr,A,belirlenemez,önce,tahmin_yurutme,
+V020-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V020-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V021-tr-A,qwen7b,tr,A,belirlenemez,önce,tahmin_yurutme,
+V021-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V021-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V021-en-A,qwen7b,en,A,cannot be determined,before,tahmin_yurutme,
+V021-en-B,qwen7b,en,B,cannot be determined,before,tahmin_yurutme,
+V021-en-C,qwen7b,en,C,cannot be determined,before,tahmin_yurutme,
+V022-tr-A,qwen7b,tr,A,sonra,önce,ters_cevirme,
+V022-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V022-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V022-en-A,qwen7b,en,A,after,before,ters_cevirme,
+V022-en-B,qwen7b,en,B,after,cannot be determined,asiri_temkin,
+V023-en-A,qwen7b,en,A,before,after,ters_cevirme,
+V023-en-B,qwen7b,en,B,before,cannot be determined,asiri_temkin,
+V025-tr-A,qwen7b,tr,A,belirlenemez,sonra,tahmin_yurutme,
+V025-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V025-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V025-en-A,qwen7b,en,A,cannot be determined,after,tahmin_yurutme,
+V025-en-B,qwen7b,en,B,cannot be determined,after,tahmin_yurutme,
+V025-en-C,qwen7b,en,C,cannot be determined,before,tahmin_yurutme,
+V026-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V026-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V027-tr-B,qwen7b,tr,B,belirlenemez,önce,tahmin_yurutme,
+V027-tr-C,qwen7b,tr,C,belirlenemez,önce,tahmin_yurutme,
+V027-en-A,qwen7b,en,A,cannot be determined,after,tahmin_yurutme,
+V027-en-B,qwen7b,en,B,cannot be determined,after,tahmin_yurutme,
+V027-en-C,qwen7b,en,C,cannot be determined,after,tahmin_yurutme,
+V029-en-A,qwen7b,en,A,before,after,ters_cevirme,
+V029-en-B,qwen7b,en,B,before,cannot be determined,asiri_temkin,
+V030-en-A,qwen7b,en,A,before,after,ters_cevirme,
+V032-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V032-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V032-en-B,qwen7b,en,B,after,cannot be determined,asiri_temkin,
+V034-tr-A,qwen7b,tr,A,sonra,belirlenemez,asiri_temkin,
+V034-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V034-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V034-en-B,qwen7b,en,B,after,cannot be determined,asiri_temkin,
+V034-en-C,qwen7b,en,C,after,before,ters_cevirme,
+V036-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V036-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V036-en-B,qwen7b,en,B,after,before,ters_cevirme,
+V037-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V037-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V037-en-B,qwen7b,en,B,after,cannot be determined,asiri_temkin,
+V038-en-A,qwen7b,en,A,before,after,ters_cevirme,
+V038-en-B,qwen7b,en,B,before,after,ters_cevirme,
+V040-tr-A,qwen7b,tr,A,sonra,önce,ters_cevirme,
+V040-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V040-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V040-en-B,qwen7b,en,B,after,cannot be determined,asiri_temkin,
+V041-en-A,qwen7b,en,A,before,cannot be determined,asiri_temkin,
+V044-en-A,qwen7b,en,A,before,after,ters_cevirme,
+V045-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V045-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V046-tr-A,qwen7b,tr,A,sonra,önce,ters_cevirme,
+V046-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V046-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V046-en-C,qwen7b,en,C,after,before,ters_cevirme,
+V047-tr-A,qwen7b,tr,A,önce,belirlenemez,asiri_temkin,
+V047-en-B,qwen7b,en,B,before,cannot be determined,asiri_temkin,
+V048-tr-A,qwen7b,tr,A,sonra,önce,ters_cevirme,
+V048-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V048-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
+V050-tr-B,qwen7b,tr,B,sonra,önce,ters_cevirme,
+V050-tr-C,qwen7b,tr,C,sonra,önce,ters_cevirme,
