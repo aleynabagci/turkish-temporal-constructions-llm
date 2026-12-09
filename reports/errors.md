@@ -76,7 +76,7 @@ Answer:
 - Doğru cevap: `before`
 - Modelin ham cevabı: `before`
 
-(Yorum: Miray yazacak)
+600 cevabın 217'si doğru: Qwen-7B'de 172 (TR 71, EN 101), Kumru-2B'de 45 (hepsi Türkçe). Doğru cevaplar koşullara eşit dağılmıyor. Qwen'in Türkçe doğruları A'dan C'ye 33 → 21 → 17'ye düşüyor, İngilizcede böyle bir düşüş görülmüyor (34 / 30 / 37).
 
 ### Ters çevirme (`ters_cevirme`)
 
@@ -115,7 +115,7 @@ Cevap:
 - Doğru cevap: `sonra`
 - Modelin ham cevabı: `önce`
 
-(Yorum: Miray yazacak)
+Toplam 94 cevap. Qwen-7B'de Türkçe ters çevirme A'da 4 iken B'de 15'e, C'de 16'ya çıkıyor; İngilizcede 6 / 2 / 3'te kalıyor. Qwen'in Türkçedeki doğruluk düşüşünün büyük kısmı bu kategoriden geliyor ve iki zarf-fiil yapısında (-dikten sonra, -meden önce) birlikte görülüyor. Beklediğimiz "C'de B'den belirgin şekilde fazla" deseni ise görülmedi (16'ya 15). Kumru'da ters çevirme koşuldan bağımsız (17 / 14 / 17). Seçilen örneklerin üçünde de doğru cevap "sonra" iken model "önce" yazmış.
 
 ### Tahmin yürütme (`tahmin_yurutme`)
 
@@ -154,7 +154,7 @@ Answer:
 - Doğru cevap: `cannot be determined`
 - Modelin ham cevabı: `before`
 
-(Yorum: Miray yazacak)
+En sık hata kategorisi (107 cevap). Her hücrede doğru cevabı "belirlenemez" olan 16 vaka var. Qwen bu 96 vakanın 67'sinde önce ya da sonra yazmış; TR-C'de 16 vakanın 16'sında. Kumru Türkçede 48 vakanın 40'ında tahmin yürütmüş. Bu desen iki dilde ve üç koşulda da görüldüğü için cümle yapısından çok, bilginin yetmediğini fark etmeme sorunu olarak görünüyor.
 
 ### Aşırı temkin (`asiri_temkin`)
 
@@ -193,7 +193,7 @@ Answer:
 - Doğru cevap: `after`
 - Modelin ham cevabı: `cannot be determined`
 
-(Yorum: Miray yazacak)
+Az görülen bir kategori (15 cevap, hepsi Qwen). 11'i EN-B'de toplanıyor. Örneklerde iki adımlık basit bir zincir (Ece → Kaan → Zeynep) olduğu hâlde model "cannot be determined" yazmış. Diğer hücrelerde 0–2 arasında. Bu yüzden yalnızca EN-B için tekrarlayan bir desenden söz edilebilir; nedenini bu veriyle söyleyemiyoruz.
 
 ### Geçersiz (`gecersiz`)
 
@@ -232,22 +232,30 @@ Answer:
 - Doğru cevap: `before`
 - Modelin ham cevabı: `Before Cem arrived, Selin arrived.`
 
-(Yorum: Miray yazacak)
+167 cevabın hepsi Kumru'ya ait; İngilizcedeki 150 cevabın tamamı geçersiz. Örneklerde Kumru etiket yazmak yerine ipucu cümlelerinden birini ya da soruyu tekrar ediyor. Bir örnekte (V049-en-C) doğru bir çıkarımı cümle olarak yazmış ama etiket vermemiş. Türkçedeki geçersizlerin çoğu B'de (11); bunların 5'i "E" gibi etiketsiz kısa cevaplar. Bu yüzden Kumru'nun İngilizce sonuçları yapı karşılaştırmasında kullanılamıyor.
 
 ## Hipotezler
 
 ### H1
 
-(Yorum: Miray yazacak)
+*Hipotez: Türkçede doğruluk en yüksek "-den önce" (A) koşulunda, en düşük "-meden önce" (C) koşulunda olacak.*
+
+Qwen-7B'de destekleniyor. Türkçede doğruluk A'da en yüksek (33/50), C'de en düşük (17/50); B arada kalıyor (21/50). Aynı 50 vakadan 17'si A'da doğruyken C'de yanlışa dönüyor, tersi yalnızca 1 vaka. Kumru-2B'de desteklenmiyor: koşullar arasında fark yok (16 / 14 / 15) ve üçü de en sık etiket taban çizgisinin (%34) altında. Kumru'nun cevapları yapıdan çok etiket eğilimine bağlı görünüyor.
 
 ### H2
 
-(Yorum: Miray yazacak)
+*Hipotez: A, B ve C arasındaki fark Türkçede İngilizceden daha büyük olacak.*
+
+Qwen-7B'de destekleniyor. Türkçede A'dan C'ye 16 vakalık düşüş var; İngilizcede ise C, A'dan 3 vaka yüksek (34 → 37). Ters çevirme de yalnızca Türkçede, B ve C koşullarında artıyor. Kumru'da test edilemiyor, çünkü İngilizce cevaplarının hepsi geçersiz.
 
 ### H3
 
-(Yorum: Miray yazacak)
+*Hipotez: Türkçe uyarlanmış model, çok dilli modele göre yapılar arasında daha az fark gösterecek.*
+
+Test edilemiyor. Kumru'nun koşullar arası farkı küçük (en fazla 2 vaka), ama bunun nedeni yapılara dayanıklılık değil: doğruluğu her koşulda taban çizgisinin altında ve İngilizcede hiç geçerli cevabı yok. Ayrıca modeller arasındaki boyut farkı (2B / 7B) planladığımızdan büyük. Bu yüzden "Türkçe uyarlanmış model daha az fark gösteriyor" diyemiyoruz.
 
 ### H4
 
-(Yorum: Miray yazacak)
+*Hipotez: "Belirlenemez" vakalarında modeller sık sık tahmin yürütecek.*
+
+Destekleniyor. Doğru cevabı "belirlenemez" olan vakalarda Qwen 96 cevabın 67'sinde, Kumru Türkçede 48 cevabın 40'ında önce ya da sonra yazmış. Tahmin yürütme toplamda en sık hata kategorisi (107 cevap) ve iki dilde de görülüyor.
