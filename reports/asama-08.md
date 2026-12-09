@@ -78,7 +78,8 @@ Ayarlar: `BRANCH = "asama-08-tam-deney"`, `RUN = "full"`, `PROMPTS = "full"`,
 | Revision | `0b3cf37f…` (config ile aynı) | `a09a3545…` (config ile aynı) |
 | Cevap | 300 | 300 |
 | Boş cevap | 0 | 0 |
-| Üretim süresi | 163 sn (metin başına 0,54 sn) | 522 sn (metin başına 1,74 sn) |
+| Toplam süre (indirme ve yükleme dahil) | 163 sn (metin başına 0,54 sn) | 522 sn (metin başına 1,74 sn) |
+| Yalnızca üretim (cevaplardaki `seconds` toplamı) | 71,6 sn (metin başına 0,24 sn) | 89,3 sn (metin başına 0,30 sn) |
 | Belirlenimcilik (ilk 5 metin ikinci kez) | değişen yok | değişen yok |
 
 - **GPU:** Tesla T4. Adım 3 indirme dahil yaklaşık 11 dk, belirlenimcilik yaklaşık 1 dk sürdü.
