@@ -3,27 +3,27 @@ V041-tr-A,Miray,"Kaan, Ece'den önce geldi. Cem, Burcu'dan önce geldi. Ece, Bur
 Soru: Kaan, Burcu'dan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Kaan arrived before Ece. Cem arrived before Burcu. Ece arrived before Burcu. Kaan arrived before Cem.
 Question: Did Kaan arrive before or after Burcu? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,"Türkçe talimatta hitap karışık (""Soruyu tekrar etme"" sen, ""yazın"" siz); bütün TR metinlerde aynı, anlamı etkilemiyor."
 V008-tr-A,Miray,"Deniz, Burcu'dan önce geldi. Umut, Selin'den önce geldi. Deniz, Ece'den önce geldi. Umut, Burcu'dan önce geldi.
 Soru: Burcu, Selin'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Deniz arrived before Burcu. Umut arrived before Selin. Deniz arrived before Ece. Umut arrived before Burcu.
 Question: Did Burcu arrive before or after Selin? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V002-tr-A,Miray,"Ece, Kaan'dan önce geldi. Kaan, Zeynep'ten önce geldi.
 Soru: Zeynep, Ece'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Ece arrived before Kaan. Kaan arrived before Zeynep.
 Question: Did Zeynep arrive before or after Ece? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V018-tr-A,Miray,"Ece, Kaan'dan önce geldi. Mert, Deniz'den önce geldi. Ece, Deniz'den önce geldi. Mert, Kaan'dan önce geldi.
 Soru: Deniz, Kaan'dan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Ece arrived before Kaan. Mert arrived before Deniz. Ece arrived before Deniz. Mert arrived before Kaan.
 Question: Did Deniz arrive before or after Kaan? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V016-tr-A,Miray,"Kaan, Cem'den önce geldi. Kaan, Selin'den önce geldi. Mert, Selin'den önce geldi. Ece, Cem'den önce geldi.
 Soru: Mert, Cem'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Kaan arrived before Cem. Kaan arrived before Selin. Mert arrived before Selin. Ece arrived before Cem.
 Question: Did Mert arrive before or after Cem? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V015-tr-A,Aleyna,"Burcu, Ali'den önce geldi. Ali, Ece'den önce geldi.
 Soru: Burcu, Ece'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Burcu arrived before Ali. Ali arrived before Ece.
@@ -53,27 +53,27 @@ V038-tr-B,Miray,"Kaan geldikten sonra Burcu geldi. Umut geldikten sonra Zeynep g
 Soru: Umut, Burcu'dan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","After Kaan arrived, Burcu arrived. After Umut arrived, Zeynep arrived. After Zeynep arrived, Burcu arrived.
 Question: Did Umut arrive before or after Burcu? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V028-tr-B,Miray,"Ali geldikten sonra Mert geldi. Mert geldikten sonra Deniz geldi.
 Soru: Ali, Deniz'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","After Ali arrived, Mert arrived. After Mert arrived, Deniz arrived.
 Question: Did Ali arrive before or after Deniz? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V003-tr-B,Miray,"Cem geldikten sonra Kaan geldi. Selin geldikten sonra Kaan geldi.
 Soru: Cem, Selin'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","After Cem arrived, Kaan arrived. After Selin arrived, Kaan arrived.
 Question: Did Cem arrive before or after Selin? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V002-tr-B,Miray,"Ece geldikten sonra Kaan geldi. Kaan geldikten sonra Zeynep geldi.
 Soru: Zeynep, Ece'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","After Ece arrived, Kaan arrived. After Kaan arrived, Zeynep arrived.
 Question: Did Zeynep arrive before or after Ece? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V006-tr-B,Miray,"Kaan geldikten sonra Zeynep geldi. Deniz geldikten sonra Kaan geldi.
 Soru: Zeynep, Deniz'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","After Kaan arrived, Zeynep arrived. After Deniz arrived, Kaan arrived.
 Question: Did Zeynep arrive before or after Deniz? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V014-tr-B,Aleyna,"Umut geldikten sonra Zeynep geldi. Umut geldikten sonra Selin geldi. Kaan geldikten sonra Zeynep geldi.
 Soru: Zeynep, Selin'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","After Umut arrived, Zeynep arrived. After Umut arrived, Selin arrived. After Kaan arrived, Zeynep arrived.
@@ -103,27 +103,27 @@ V036-tr-C,Miray,"Umut gelmeden önce Kaan geldi. Kaan gelmeden önce Deniz geldi
 Soru: Umut, Mert'ten önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Before Umut arrived, Kaan arrived. Before Kaan arrived, Deniz arrived. Before Kaan arrived, Mert arrived. Before Kaan arrived, Burcu arrived.
 Question: Did Umut arrive before or after Mert? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V013-tr-C,Miray,"Kaan gelmeden önce Ali geldi. Ali gelmeden önce Ece geldi. Mert gelmeden önce Deniz geldi. Kaan gelmeden önce Mert geldi.
 Soru: Kaan, Deniz'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Before Kaan arrived, Ali arrived. Before Ali arrived, Ece arrived. Before Mert arrived, Deniz arrived. Before Kaan arrived, Mert arrived.
 Question: Did Kaan arrive before or after Deniz? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V046-tr-C,Miray,"Deniz gelmeden önce Ece geldi. Selin gelmeden önce Deniz geldi. Ece gelmeden önce Cem geldi.
 Soru: Deniz, Cem'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Before Deniz arrived, Ece arrived. Before Selin arrived, Deniz arrived. Before Ece arrived, Cem arrived.
 Question: Did Deniz arrive before or after Cem? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V042-tr-C,Miray,"Burcu gelmeden önce Deniz geldi. Mert gelmeden önce Deniz geldi. Kaan gelmeden önce Mert geldi. Umut gelmeden önce Burcu geldi.
 Soru: Deniz, Kaan'dan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Before Burcu arrived, Deniz arrived. Before Mert arrived, Deniz arrived. Before Kaan arrived, Mert arrived. Before Umut arrived, Burcu arrived.
 Question: Did Deniz arrive before or after Kaan? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V045-tr-C,Miray,"Zeynep gelmeden önce Mert geldi. Zeynep gelmeden önce Deniz geldi. Deniz gelmeden önce Burcu geldi.
 Soru: Zeynep, Burcu'dan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Before Zeynep arrived, Mert arrived. Before Zeynep arrived, Deniz arrived. Before Deniz arrived, Burcu arrived.
 Question: Did Zeynep arrive before or after Burcu? Do not repeat the question. Write only one of these: before, after, cannot be determined.
-Answer:",,,
+Answer:",evet,evet,
 V035-tr-C,Aleyna,"Ece gelmeden önce Selin geldi. Umut gelmeden önce Ece geldi. Deniz gelmeden önce Umut geldi.
 Soru: Selin, Umut'tan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
 Cevap:","Before Ece arrived, Selin arrived. Before Umut arrived, Ece arrived. Before Deniz arrived, Umut arrived.
@@ -153,27 +153,27 @@ V018-en-A,Miray,"Ece arrived before Kaan. Mert arrived before Deniz. Ece arrived
 Question: Did Deniz arrive before or after Kaan? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Ece, Kaan'dan önce geldi. Mert, Deniz'den önce geldi. Ece, Deniz'den önce geldi. Mert, Kaan'dan önce geldi.
 Soru: Deniz, Kaan'dan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,"TR talimatta ""Türkçe olarak"" dil şartı var, EN talimatta yok; pilotta dil karışması yüzünden bilinçli eklendi (pilot.md), ipucu/soru denkliğini etkilemiyor."
 V001-en-A,Miray,"Ali arrived before Zeynep. Deniz arrived before Zeynep.
 Question: Did Ali arrive before or after Deniz? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Ali, Zeynep'ten önce geldi. Deniz, Zeynep'ten önce geldi.
 Soru: Ali, Deniz'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V011-en-A,Miray,"Selin arrived before Ece. Selin arrived before Ali.
 Question: Did Ece arrive before or after Ali? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Selin, Ece'den önce geldi. Selin, Ali'den önce geldi.
 Soru: Ece, Ali'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V045-en-A,Miray,"Mert arrived before Zeynep. Deniz arrived before Zeynep. Burcu arrived before Deniz.
 Question: Did Zeynep arrive before or after Burcu? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Mert, Zeynep'ten önce geldi. Deniz, Zeynep'ten önce geldi. Burcu, Deniz'den önce geldi.
 Soru: Zeynep, Burcu'dan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V028-en-A,Miray,"Ali arrived before Mert. Mert arrived before Deniz.
 Question: Did Ali arrive before or after Deniz? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Ali, Mert'ten önce geldi. Mert, Deniz'den önce geldi.
 Soru: Ali, Deniz'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V022-en-A,Aleyna,"Ali arrived before Zeynep. Zeynep arrived before Ece. Ece arrived before Mert. Umut arrived before Zeynep.
 Question: Did Ece arrive before or after Umut? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Ali, Zeynep'ten önce geldi. Zeynep, Ece'den önce geldi. Ece, Mert'ten önce geldi. Umut, Zeynep'ten önce geldi.
@@ -203,27 +203,27 @@ V007-en-B,Miray,"After Selin arrived, Burcu arrived. After Kaan arrived, Selin a
 Question: Did Burcu arrive before or after Kaan? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Selin geldikten sonra Burcu geldi. Kaan geldikten sonra Selin geldi.
 Soru: Burcu, Kaan'dan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V006-en-B,Miray,"After Kaan arrived, Zeynep arrived. After Deniz arrived, Kaan arrived.
 Question: Did Zeynep arrive before or after Deniz? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Kaan geldikten sonra Zeynep geldi. Deniz geldikten sonra Kaan geldi.
 Soru: Zeynep, Deniz'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V025-en-B,Miray,"After Umut arrived, Ece arrived. After Ali arrived, Selin arrived. After Ali arrived, Deniz arrived. After Ali arrived, Umut arrived.
 Question: Did Umut arrive before or after Deniz? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Umut geldikten sonra Ece geldi. Ali geldikten sonra Selin geldi. Ali geldikten sonra Deniz geldi. Ali geldikten sonra Umut geldi.
 Soru: Umut, Deniz'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V050-en-B,Miray,"After Cem arrived, Kaan arrived. After Ece arrived, Kaan arrived. After Umut arrived, Ece arrived.
 Question: Did Kaan arrive before or after Umut? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Cem geldikten sonra Kaan geldi. Ece geldikten sonra Kaan geldi. Umut geldikten sonra Ece geldi.
 Soru: Kaan, Umut'tan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V023-en-B,Miray,"After Kaan arrived, Mert arrived. After Deniz arrived, Kaan arrived.
 Question: Did Deniz arrive before or after Mert? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Kaan geldikten sonra Mert geldi. Deniz geldikten sonra Kaan geldi.
 Soru: Deniz, Mert'ten önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V046-en-B,Aleyna,"After Ece arrived, Deniz arrived. After Deniz arrived, Selin arrived. After Cem arrived, Ece arrived.
 Question: Did Deniz arrive before or after Cem? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Ece geldikten sonra Deniz geldi. Deniz geldikten sonra Selin geldi. Cem geldikten sonra Ece geldi.
@@ -253,27 +253,27 @@ V035-en-C,Miray,"Before Ece arrived, Selin arrived. Before Umut arrived, Ece arr
 Question: Did Selin arrive before or after Umut? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Ece gelmeden önce Selin geldi. Umut gelmeden önce Ece geldi. Deniz gelmeden önce Umut geldi.
 Soru: Selin, Umut'tan önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V008-en-C,Miray,"Before Burcu arrived, Deniz arrived. Before Selin arrived, Umut arrived. Before Ece arrived, Deniz arrived. Before Burcu arrived, Umut arrived.
 Question: Did Burcu arrive before or after Selin? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Burcu gelmeden önce Deniz geldi. Selin gelmeden önce Umut geldi. Ece gelmeden önce Deniz geldi. Burcu gelmeden önce Umut geldi.
 Soru: Burcu, Selin'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V025-en-C,Miray,"Before Ece arrived, Umut arrived. Before Selin arrived, Ali arrived. Before Deniz arrived, Ali arrived. Before Umut arrived, Ali arrived.
 Question: Did Umut arrive before or after Deniz? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Ece gelmeden önce Umut geldi. Selin gelmeden önce Ali geldi. Deniz gelmeden önce Ali geldi. Umut gelmeden önce Ali geldi.
 Soru: Umut, Deniz'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V006-en-C,Miray,"Before Zeynep arrived, Kaan arrived. Before Kaan arrived, Deniz arrived.
 Question: Did Zeynep arrive before or after Deniz? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Zeynep gelmeden önce Kaan geldi. Kaan gelmeden önce Deniz geldi.
 Soru: Zeynep, Deniz'den önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V036-en-C,Miray,"Before Umut arrived, Kaan arrived. Before Kaan arrived, Deniz arrived. Before Kaan arrived, Mert arrived. Before Kaan arrived, Burcu arrived.
 Question: Did Umut arrive before or after Mert? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Umut gelmeden önce Kaan geldi. Kaan gelmeden önce Deniz geldi. Kaan gelmeden önce Mert geldi. Kaan gelmeden önce Burcu geldi.
 Soru: Umut, Mert'ten önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez.
-Cevap:",,,
+Cevap:",evet,evet,
 V019-en-C,Aleyna,"Before Burcu arrived, Mert arrived. Before Ece arrived, Umut arrived.
 Question: Did Mert arrive before or after Ece? Do not repeat the question. Write only one of these: before, after, cannot be determined.
 Answer:","Burcu gelmeden önce Mert geldi. Ece gelmeden önce Umut geldi.
