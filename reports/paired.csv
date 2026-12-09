@@ -1,0 +1,13 @@
+﻿model,lang,cond_1,cond_2,both_correct,only_first,only_second,both_wrong
+kumru,tr,A,B,14,2,0,34
+kumru,tr,A,C,14,2,1,33
+kumru,tr,B,C,13,1,2,34
+kumru,en,A,B,0,0,0,50
+kumru,en,A,C,0,0,0,50
+kumru,en,B,C,0,0,0,50
+qwen7b,tr,A,B,20,13,1,16
+qwen7b,tr,A,C,16,17,1,16
+qwen7b,tr,B,C,17,4,0,29
+qwen7b,en,A,B,24,10,6,10
+qwen7b,en,A,C,28,6,9,7
+qwen7b,en,B,C,24,6,13,7
