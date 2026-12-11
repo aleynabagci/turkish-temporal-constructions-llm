@@ -1,0 +1,13 @@
+﻿model,lang,condition,once,sonra,belirlenemez,gecersiz,n_valid,n_correct,valid_accuracy
+kumru,tr,A,46,0,0,4,46,17,0.37
+kumru,tr,B,49,0,0,1,49,17,0.347
+kumru,tr,C,44,0,0,6,44,14,0.318
+kumru,en,A,0,0,0,50,0,0,
+kumru,en,B,0,0,0,50,0,0,
+kumru,en,C,0,0,0,50,0,0,
+qwen7b,tr,A,24,9,7,10,40,18,0.45
+qwen7b,tr,B,20,6,2,22,28,7,0.25
+qwen7b,tr,C,31,1,6,12,38,15,0.395
+qwen7b,en,A,11,5,8,26,24,23,0.958
+qwen7b,en,B,3,4,5,38,12,9,0.75
+qwen7b,en,C,7,6,7,30,20,14,0.7

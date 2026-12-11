@@ -1,14 +1,21 @@
 """İyileştirme fonksiyonlarının testleri; elle yazılmış küçük örnekler, gerçek veri okunmaz."""
 
+import math
+
 import pytest
 
 from src.config import load_config
 from src.improvement import (
+    INVALID_SUBTYPES,
+    TRUNCATED_MIN_CHARS,
     compare,
+    invalid_subtype,
+    invalid_table,
     label_distribution,
     last_line,
     make_improve_prompts,
     score_improve,
+    valid_accuracy_table,
 )
 
 CFG = load_config()
@@ -168,3 +175,71 @@ def test_label_distribution():
     ]
     assert tuple(table.loc["tr", ["once", "sonra", "belirlenemez", "gecersiz"]]) == (2, 0, 0, 1)
     assert tuple(table.loc["en", ["once", "sonra", "belirlenemez", "gecersiz"]]) == (0, 0, 1, 0)
+
+
+def test_valid_accuracy_table():
+    scored = [
+        record("m1", "V001-tr-A-imp", True, gold="önce"),
+        record("m1", "V002-tr-A-imp", False, gold="sonra", parsed="önce"),
+        record("m1", "V003-tr-A-imp", False, gold="sonra", parsed=""),
+        record("m1", "V001-en-A-imp", False, lang="en", gold="after", parsed=""),
+    ]
+    table = valid_accuracy_table(scored, CFG).set_index("lang")
+    # TR: 3 cevaptan 2'si geçerli, 1'i doğru -> 0,5. EN: geçerli cevap yok -> boş (NaN).
+    assert (table.loc["tr", "n_valid"], table.loc["tr", "n_correct"]) == (2, 1)
+    assert table.loc["tr", "valid_accuracy"] == 0.5
+    assert table.loc["en", "n_valid"] == 0 and math.isnan(table.loc["en", "valid_accuracy"])
+    assert table.loc["tr", "gecersiz"] == 1
+
+
+# Alt tür testleri için metinler: OLD_PROMPTS'tan üretilen yeni talimatlı metinler.
+NEW_PROMPTS = {p["lang"]: p for p in make_improve_prompts(OLD_PROMPTS, CFG)}
+
+
+def invalid(lang, raw):
+    """Elle yazılmış ham cevabı puanlar; tek kaydı döndürür."""
+    prompt = NEW_PROMPTS[lang]
+    return score_improve([{**prompt, "model": "m1", "raw_response": raw}], CFG)[0]
+
+
+@pytest.mark.parametrize(
+    "lang, raw, expected",
+    [
+        # Geçerli cevap: alt tür yok.
+        ("tr", "Ali, Deniz, Zeynep\n\nCevap: belirlenemez", ""),
+        # kesilmis: uzun ve cümle sonu işareti olmadan bitiyor (son satırda "before" geçse de).
+        ("en", "x " * (TRUNCATED_MIN_CHARS // 2) + "\n- Ali arrived before", "kesilmis"),
+        # Uzun ama noktayla bitiyor: kesilmis değil, son satır cümle.
+        ("en", "x " * (TRUNCATED_MIN_CHARS // 2) + "\nAli arrived before Deniz.", "cumle"),
+        # Kısa ve yarıda: kesilmis değil (uzunluk sınırının altında).
+        ("en", "Ali, Deniz\nAli arrived", "diger"),
+        # tekrar: ipucu cümlesi, soru cümlesi, talimattaki etiket listesi.
+        ("en", "Before Zeynep arrived, Ali arrived.", "tekrar"),
+        ("tr", "Sıra:\nAli geldikten sonra Zeynep geldi.", "tekrar"),
+        ("en", "Answer: Did Ali arrive before or after Deniz?", "tekrar"),
+        ("tr", "Ali, Deniz'den önce mi geldi, sonra mı?", "tekrar"),
+        ("tr", "önce, sonra ya da belirlenemez", "tekrar"),
+        ("en", "The answer is: before, after, or cannot be determined.", "tekrar"),
+        # cumle: son satır en az 3 kelime.
+        ("en", "The answer is: before.", "cumle"),
+        ("tr", "Sıra: Ali, Deniz\nAli, Deniz'den önce geldi. Cevap: önce", "cumle"),
+        # diger: kısa, etiket değil.
+        ("tr", "Selin", "diger"),
+        ("tr", "Ali, Deniz\n\nÖnce, sonra", "diger"),
+    ],
+)
+def test_invalid_subtype(lang, raw, expected):
+    assert invalid_subtype(invalid(lang, raw), CFG) == expected
+
+
+def test_invalid_table():
+    scored = [
+        invalid("en", "The answer is: before."),
+        invalid("en", "Selin"),
+        invalid("en", "Answer: cannot be determined"),
+        invalid("tr", "önce, sonra ya da belirlenemez"),
+    ]
+    table = invalid_table(scored, CFG).set_index("lang")
+    assert list(table.columns) == ["model", "condition", *INVALID_SUBTYPES, "toplam"]
+    assert tuple(table.loc["en", [*INVALID_SUBTYPES, "toplam"]]) == (0, 0, 1, 1, 2)
+    assert tuple(table.loc["tr", [*INVALID_SUBTYPES, "toplam"]]) == (0, 1, 0, 0, 1)

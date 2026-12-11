@@ -6,15 +6,31 @@ mesajı config.yaml → improvement'tan gelir. Model önce sırayı, son satıra
 yalnızca son boş olmayan satıra, ana deneyle aynı kuralla (src/scoring.py → score) uygulanır.
 """
 
+import re
+
 import pandas as pd
 
 from src.analysis import GROUP_KEYS
 from src.config import load_config
 from src.errors import answer_label_table
-from src.scoring import score
+from src.scoring import normalize, score, strip_answer_cue
 
 # Soru cümlesi soru satırının ilk "?" işaretinde biter; ardından gelen talimat değiştirilir.
 QUESTION_END = "?"
+LABEL_COLUMNS = ["once", "sonra", "belirlenemez", "gecersiz"]
+
+# Geçersiz cevapların alt türleri; kurallar invalid_subtype'ta, bu sırayla denenir.
+INVALID_SUBTYPES = ["kesilmis", "tekrar", "cumle", "diger"]
+# kesilmis: token sayısı yerelde ölçülemez (Qwen ve Kumru tokenizer'ı yalnızca Colab'da,
+# src/run_models.py'de yüklenir). Yaklaşık kural: cevap en az TRUNCATED_MIN_CHARS karakter ve
+# cümle sonu işaretiyle (SENTENCE_END) bitmiyor, yani yarıda kesilmiş. 150 token İngilizcede
+# yaklaşık 450–650 karakter; bu çalıştırmada kesilmiş görünen en kısa cevap 461 karakter.
+TRUNCATED_MIN_CHARS = 400
+SENTENCE_END = (".", "!", "?")
+# cumle: son satırda (cevap satırı ve noktalama atıldıktan sonra) en az bu kadar kelime var.
+SENTENCE_MIN_WORDS = 3
+# İpucu cümleleri metinde " " ile ayrılır ve her biri noktayla biter.
+CLUE_SPLIT = re.compile(r"(?<=\.)\s+")
 
 
 def split_question_line(line: str) -> tuple[str, str]:
@@ -127,4 +143,79 @@ def label_distribution(scored: list[dict], cfg: dict) -> pd.DataFrame:
     src/errors.py → answer_label_table'ı kullanır (etiketler dilden bağımsız sütunlarda).
     """
     table = answer_label_table(scored, cfg)
-    return table[[*GROUP_KEYS, "once", "sonra", "belirlenemez", "gecersiz"]]
+    return table[[*GROUP_KEYS, *LABEL_COLUMNS]]
+
+
+def valid_accuracy_table(scored: list[dict], cfg: dict) -> pd.DataFrame:
+    """Yazılan etiketler ve yalnızca geçerli cevaplarda doğruluk (doğru / geçerli).
+
+    Sütunlar: once, sonra, belirlenemez, gecersiz, n_valid, n_correct, valid_accuracy.
+    Geçerli cevabı olmayan grupta valid_accuracy boştur (NaN).
+    """
+    table = label_distribution(scored, cfg)
+    df = pd.DataFrame(scored)
+    counts = (
+        df.groupby(GROUP_KEYS, sort=False)
+        .agg(n_valid=("valid", "sum"), n_correct=("correct", "sum"))
+        .reset_index()
+    )
+    table = table.merge(counts, on=GROUP_KEYS, how="left", validate="one_to_one")
+    valid = table["n_valid"].where(table["n_valid"] > 0)
+    table["valid_accuracy"] = (table["n_correct"] / valid).round(3)
+    return table
+
+
+def repeated_fragments(user: str, lang: str, cfg: dict) -> list[str]:
+    """Metinden, cevapta tekrar edilirse "tekrar" sayılan parçaları normalleştirilmiş döndürür.
+
+    Parçalar: her ipucu cümlesi, soru cümlesi ("Soru:"/"Question:" olmadan) ve talimattaki
+    etiket listesi (son ":"dan sonrası, ör. "önce, sonra ya da belirlenemez").
+    """
+    clues, question_line, _ = user.split(cfg["prompts"]["user_sep"])
+    question, instruction = split_question_line(question_line)
+    question = question.split(":", 1)[-1]
+    fragments = [*CLUE_SPLIT.split(clues), question, instruction.rsplit(":", 1)[-1]]
+    return [normalize(f, lang) for f in fragments if normalize(f, lang)]
+
+
+def invalid_subtype(record: dict, cfg: dict) -> str:
+    """Geçersiz bir cevabın alt türünü döndürür; geçerli cevapta boş metin.
+
+    Kurallar sırayla denenir, ilk tutan alt türü verir:
+    1. kesilmis: ham cevap en az TRUNCATED_MIN_CHARS karakter ve sonu SENTENCE_END ile bitmiyor.
+    2. tekrar: son satırda bir ipucu cümlesi, soru cümlesi ya da talimattaki etiket listesi geçiyor.
+    3. cumle: son satır en az SENTENCE_MIN_WORDS kelime (etiket yerine cümle).
+    4. diger: geri kalan her şey (ör. tek isim, iki etiket yan yana).
+    """
+    if record["valid"]:
+        return ""
+    lang = record["lang"]
+    raw = record["raw_response"].rstrip()
+    if len(raw) >= TRUNCATED_MIN_CHARS and not raw.endswith(SENTENCE_END):
+        return "kesilmis"
+    body = strip_answer_cue(normalize(last_line(raw), lang), lang, cfg)
+    padded = f" {body} "
+    if any(f" {frag} " in padded for frag in repeated_fragments(record["user"], lang, cfg)):
+        return "tekrar"
+    if len(body.split()) >= SENTENCE_MIN_WORDS:
+        return "cumle"
+    return "diger"
+
+
+def invalid_table(scored: list[dict], cfg: dict) -> pd.DataFrame:
+    """Model × dil × koşul için geçersiz cevapların alt türlerini sayar (geçersizi olan gruplar)."""
+    rows = [
+        {**{k: r[k] for k in GROUP_KEYS}, "alt_tur": invalid_subtype(r, cfg)}
+        for r in scored
+        if not r["valid"]
+    ]
+    df = pd.DataFrame(rows, columns=[*GROUP_KEYS, "alt_tur"])
+    table = (
+        df.groupby([*GROUP_KEYS, "alt_tur"], sort=False)
+        .size()
+        .unstack("alt_tur", fill_value=0)
+        .reindex(columns=INVALID_SUBTYPES, fill_value=0)
+    )
+    table.columns.name = None
+    table["toplam"] = table.sum(axis=1)
+    return table.reset_index()

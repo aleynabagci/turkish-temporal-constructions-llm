@@ -86,11 +86,74 @@ kesilirse son satır cevap satırı olmayabilir ve cevap geçersiz sayılır.
 | Notebook 04: `IMPROVE = False` iken ayarlar ana deneyle aynı (`full`, `max_new_tokens` 20) | ✅ (yerelde ayar hücreleri denendi) |
 | Testler, flake8, black | ✅ |
 
+## Colab çalıştırması
+
+`notebooks/04_run_models_colab.ipynb`, `IMPROVE = True` ile `asama-11-iyilestirme` dalından
+çalıştırıldı (11 Aralık 2026). Çıktılı kopya: `notebooks/04_run_models_colab_improve.ipynb`; asıl
+notebook 04 değişmedi.
+
+| | Kumru-2B | Qwen-7B (4-bit) |
+|---|---|---|
+| GPU | Tesla T4 | Tesla T4 |
+| Cevap | 300 | 300 |
+| Üretim süresi (`seconds` toplamı) | 75,3 sn | 1206,4 sn (~20,1 dk) |
+| Metin başına ortalama / en uzun | 0,25 / 1,37 sn | 4,02 / 8,29 sn |
+| Model yükleme dahil (notebook'taki süre) | 129 sn | 1387 sn |
+| Çalıştırma zamanı (UTC) | 20:56:45 – 20:57:59 | 21:01:04 – 21:21:06 |
+
+Üretim ayarları (Colab çıktısı): `max_new_tokens: 150`, `do_sample: False`,
+`repetition_penalty: 1.0`, `dtype: float16`. Kütüphaneler `requirements-colab.txt` ile aynı
+(torch 2.14.1+cu130, transformers 5.24.1, accelerate 1.16.0, huggingface_hub 1.33.0,
+bitsandbytes 0.50.2); Python 3.13.18 (dosyada 3.13.16 yazıyor; Colab Python'u güncellemiş,
+kütüphane sürümleri aynı). Qwen'in metin başına süresi ana deneyin yaklaşık 4–5 katı: cevaplar
+artık sıra ve gerekçe içeriyor.
+
+### Kontroller (cevaplar)
+
+Kontroller `notebooks/08_improvement.ipynb` Adım 4'te ve Kontrol bölümünde kodla yapılıyor.
+
+| Kontrol | Sonuç |
+|---|---|
+| Her modelde 300 satır | ✅ 300 + 300 |
+| `prompt_id` sırası `improve_prompts.jsonl` ile aynı | ✅ iki model |
+| `user` ve `system` alanları `improve_prompts.jsonl` ile birebir aynı | ✅ 600/600 |
+| `model_name` ve `revision` `config.yaml` ile aynı | ✅ iki model |
+| Boş cevap | ✅ 0 |
+| Colab kopyasında `IMPROVE = True` (ayar hücresi) ve `'max_new_tokens': 150` (Adım 2 çıktısı) | ✅ |
+| Colab: Hugging Face'teki güncel revision `config.yaml` ile aynı | ✅ iki model |
+| Colab: belirlenimcilik (ilk 5 metin ikinci kez) | ✅ değişen yok |
+| Colab: istem cevaba sızmıyor (soru satırı hiçbir cevapta geçmiyor) | ✅ |
+
+### Puanlama ve çıktılar
+
+- `data/scored/improve_scored.jsonl` (600 satır): her cevaba `last_line`, `parsed`, `valid`,
+  `correct` eklendi; ham cevap değişmedi.
+- `reports/improvement.csv` (12 satır): model × dil × koşul için `n, old_correct, new_correct,
+  diff, both_correct, only_old, only_new, both_wrong`. `old_correct` `reports/results.csv`'deki
+  `n_correct` ile aynı (12/12).
+- `reports/improvement_labels.csv` (12 satır): `once, sonra, belirlenemez, gecersiz, n_valid,
+  n_correct, valid_accuracy` (doğru / geçerli; geçerli cevabı olmayan grupta boş).
+- CSV'ler UTF-8 (BOM'lu) ve LF.
+- Geçersiz cevapların alt türleri (`src/improvement.py` → `invalid_subtype`, `invalid_table`;
+  notebook Adım 7): `kesilmis`, `tekrar`, `cumle`, `diger`. Kurallar sırayla denenir:
+  1. `kesilmis`: ham cevap en az 400 karakter ve `.`, `!`, `?` ile bitmiyor.
+  2. `tekrar`: son satırda bir ipucu cümlesi, soru cümlesi ya da talimattaki etiket listesi
+     ("önce, sonra ya da belirlenemez") geçiyor.
+  3. `cumle`: son satır en az 3 kelime.
+  4. `diger`: geri kalan her şey.
+
+  **`kesilmis` yaklaşık bir kuraldır.** Token sayısı yerelde ölçülemiyor: Qwen ve Kumru
+  tokenizer'ları yalnızca Colab'da yükleniyor (Kural A-9). Kural, cevabın cümle ortasında
+  bitmesine ve uzunluğuna bakıyor. 150 token İngilizcede yaklaşık 450–650 karakter; bu
+  çalıştırmada kesilmiş görünen en kısa cevap 461 karakter. İki sınırlılık var:
+  - Sınırda tesadüfen noktayla biten cevaplar bu türe girmiyor. Qwen EN'de en az 3 cevap
+    (V008-en-C, V036-en-A, V040-en-A) 7 saniyeden uzun sürüp noktayla bitiyor; büyük olasılıkla
+    kesilmişler ama `tekrar` ya da `cumle` sayılıyorlar.
+  - Türkçe metin token başına daha az karakter tutuyor; Türkçede kesilen bir cevap 400
+    karakterden kısa kalabilir. Bu çalıştırmada 400 karakterden uzun geçersiz Türkçe cevap yok.
+
 ## Sıradaki adımlar
 
-1. Dal GitHub'a gönderildikten sonra Colab'da `notebooks/04_run_models_colab.ipynb`
-   `IMPROVE = True` ile çalıştırılır; `improve_kumru.jsonl` ve `improve_qwen7b.jsonl` indirilip
-   `data/responses/` altına konur.
-2. `notebooks/08_improvement.ipynb` yeniden çalıştırılır: puanlama, `reports/improvement.csv` ve
-   etiket dağılımı.
+1. ~~Colab'da `IMPROVE = True` ile çalıştırma~~ (yapıldı, yukarıda).
+2. ~~`notebooks/08_improvement.ipynb`: puanlama, karşılaştırma, etiket dağılımı~~ (yapıldı).
 3. Sonuçlar ve yorum `reports/improvement.md`'ye yazılır.
