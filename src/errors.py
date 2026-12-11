@@ -33,6 +33,8 @@ INVALID_SUBTYPES = ["bos", "iki_etiket", "yanlis_dil", "kisa_etiketsiz", "acikla
 # Kelimeler normalleştirilmiş cevapta (noktalama ve "Cevap:"/"Answer:" atıldıktan sonra) sayılır.
 SHORT_MAX_WORDS = 3
 GROUP_KEYS = ["model", "lang", "condition"]
+# Yazılan etiket tablosunun sütunları; config.yaml'daki labels listelerinin sırasıyla eşlenir.
+ANSWER_LABEL_COLUMNS = ["once", "sonra", "belirlenemez"]
 
 
 def categorize(gold: str, parsed: str, valid: bool, lang: str, cfg: dict | None = None) -> str:
@@ -116,6 +118,37 @@ def error_table(scored: list[dict], cfg: dict | None = None) -> pd.DataFrame:
     )
     table.columns.name = None
     table["n_yanlis"] = table[ERROR_CATEGORIES].sum(axis=1)
+    return table.reset_index()
+
+
+def answer_label_table(scored: list[dict], cfg: dict | None = None) -> pd.DataFrame:
+    """Model × dil × koşul için modelin yazdığı etiketleri ve ters çevirmenin yönünü sayar.
+
+    Etiket sütunları dilden bağımsızdır: labels listelerinin sırasıyla önce = before,
+    sonra = after, belirlenemez = cannot be determined. gecersiz: etiket bulunamayan cevaplar.
+    ters_sonra_once: doğru etiket sonra/after, model önce/before yazmış; ters_once_sonra: tersi.
+    """
+    cfg = cfg or load_config()
+    df = add_categories(scored, cfg)
+    # Her dilde etiketin listedeki sırası (0, 1, 2) dilden bağımsız sütun adını verir.
+    column = {
+        label: name
+        for labels in cfg["labels"].values()
+        for label, name in zip(labels, ANSWER_LABEL_COLUMNS)
+    }
+    df["yazilan"] = [column[p] if v else "gecersiz" for p, v in zip(df["parsed"], df["valid"])]
+    df["dogru_etiket"] = df["gold"].map(column)
+    table = (
+        df.groupby([*GROUP_KEYS, "yazilan"], sort=False)
+        .size()
+        .unstack("yazilan", fill_value=0)
+        .reindex(columns=[*ANSWER_LABEL_COLUMNS, "gecersiz"], fill_value=0)
+    )
+    table.columns.name = None
+    reversed_ = df[df["kategori"] == "ters_cevirme"]
+    for name, gold in [("ters_sonra_once", "sonra"), ("ters_once_sonra", "once")]:
+        counts = reversed_[reversed_["dogru_etiket"] == gold].groupby(GROUP_KEYS, sort=False).size()
+        table[name] = counts.reindex(table.index, fill_value=0)
     return table.reset_index()
 
 

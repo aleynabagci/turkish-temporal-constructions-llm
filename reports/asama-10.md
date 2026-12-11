@@ -5,18 +5,20 @@
 ## Ne yapıldı
 
 - `src/errors.py`: Rehber'in dört fonksiyonu (`categorize`, `error_table`, `flip_table`,
-  `pick_examples`) ve yardımcılar (`invalid_subtype`, `add_categories`, `plot_errors`).
+  `pick_examples`) ve yardımcılar (`invalid_subtype`, `add_categories`, `answer_label_table`,
+  `plot_errors`).
   Puanlama kodu (`src/scoring.py`) değişmedi; geçersiz alt türleri için yalnızca onun `normalize`,
   `label_pattern` ve `strip_answer_cue` fonksiyonları çağrılıyor.
 - `tests/test_errors.py`: `categorize` için Rehber'in beş durumu Türkçe ve İngilizce etiketlerle
   (10 test), geçersiz alt türü kuralları (`kisa_etiketsiz` sınırı için ayrı test), elle yazılmış 2 vakalık `flip_table` örneği,
-  `error_table`, `pick_examples` (tekrarlanabilirlik, az örnekli kategori) ve grafik testleri.
+  `error_table`, `pick_examples` (tekrarlanabilirlik, az örnekli kategori), `answer_label_table`
+  (iki dil, ters çevirme yönleri) ve grafik testleri.
   Gerçek veri okunmaz.
 - 600 puanlanmış cevap (`data/scored/full_scored.jsonl`) yeniden puanlanmadan sınıflandı;
   `data/`, `config.yaml` ve öteki `src/` dosyaları değişmedi.
 - `reports/errors.md`: kategori tablosu, değişen vaka sayıları ve her kategoriden seed 42 ile 3 örnek.
   Bu dosya `src/errors.py` fonksiyonlarıyla üretildi (notebook Adım 7'deki örneklerle aynı).
-  Yorumlar yazılmadı; her kategorinin ve H1–H4'ün altında "(Yorum: Miray yazacak)" yer tutucusu var.
+  Yorumlar ve H1–H4 değerlendirmesi Miray tarafından yazıldı (commit e31300a).
 
 ## Kategori kuralları
 
@@ -68,7 +70,8 @@ deseni (ör. `DYY`); `degisim`: `hep_dogru` (DDD), `hep_yanlis` (YYY) ya da `deg
 | `reports/errors.csv` | 383 satır, her yanlış cevap: `prompt_id, model, lang, condition, gold, parsed, kategori, gecersiz_alt_turu` |
 | `reports/flips.csv` | 200 satır (50 vaka × 2 model × 2 dil): `case_id, model, lang, A, B, C, kategori_A, kategori_B, kategori_C, desen, degisim` |
 | `figures/fig2_hatalar.png` | 2 panel (Kumru, Qwen-7B); her panelde 6 yığılı çubuk (TR-A … EN-C), yığının boyu = yanlış sayısı |
-| `reports/errors.md` | Kategori tablosu, değişen vakalar, örnekler, yorum yer tutucuları |
+| `reports/answer_labels.csv` | 12 satır, model × dil × koşul: `once, sonra, belirlenemez, gecersiz, ters_sonra_once, ters_once_sonra` (modelin yazdığı etiketler ve ters çevirmenin yönü) |
+| `reports/errors.md` | Kategori tablosu, değişen vakalar, yazılan etiketlerin dağılımı, örnekler, yorumlar |
 
 CSV dosyaları UTF-8 (BOM'lu) ve LF satır sonuyla yazıldı (`src/analysis.py` → `write_csv`).
 Grafikte dört kategori sabit sırayla dört ayrı renk; palet renk körlüğü denetiminden geçti, sayılar
@@ -85,8 +88,9 @@ dilimlerin içinde ve çubukların üstünde yazılı.
 | A–C ve A–B değişimleri | `reports/paired.csv` ile aynı | ✅ |
 | `errors.csv` | 383 satır = 600 − 217 doğru; 167 geçersiz = `n_invalid` toplamı | ✅ |
 | Örnekler | aynı seed ile ikinci seçim aynı | ✅ |
+| Yazılan etiket tablosu | her satırda etiket sütunlarının toplamı 50; iki yönün toplamı = `ters_cevirme`; geçersiz = `gecersiz`; `answer_labels.csv` bellekteki tabloyla aynı | ✅ 12/12 |
 | CSV biçimi | UTF-8 BOM, LF | ✅ |
-| Testler, flake8, black | hatasız | ✅ 148 test (30 yeni); black'te yalnızca `notebooks/05_pilot.ipynb` (aşağıda) |
+| Testler, flake8, black | hatasız | ✅ 149 test (31 yeni) |
 
 ### Ters çevirme kontrolleri
 
@@ -111,9 +115,15 @@ Kumru'nun (b) sonucu bu yüzden karşılaştırma değildir. Farklar 1–3 vakad
 
 - Bu veride `bos` ve `yanlis_dil` alt türlerine giren cevap yok. İki kural yine de kodda ve
   testlerde var.
-- `black --check .` `notebooks/05_pilot.ipynb` yüzünden başarısız. Bu dosya Aşama 8'den beri böyle
-  ve bu aşamada değiştirilmedi; bu aşamanın dosyaları black'ten geçiyor.
 
 ## Yorum
 
-Bu aşamada yorum yazılmadı; yorumları Miray `reports/errors.md`'ye yazacak.
+Yorumlar `reports/errors.md`'de (hata kategorilerinin altında ve Hipotezler bölümünde).
+
+## Öteki değişiklik
+
+PR #12 incelemesi (Aleyna) üzerine eklendi: `answer_label_table` ve `reports/answer_labels.csv`
+(modelin yazdığı etiketlerin dağılımı ve ters çevirmenin yönü), notebook Adım 8 ve `errors.md`'deki
+yeni tablo. Ters çevirme, tahmin yürütme ve H1–H3 yorumlarına "önce" etiketine çökme notu eklendi;
+H1 ve H2 kararları değişmedi. Notebook'ta Kaydetme hücresi Kontrol'ün önüne alındı, böylece kontrol
+kaydedilen CSV'leri de okuyor.

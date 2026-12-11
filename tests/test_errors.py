@@ -6,6 +6,7 @@ import pytest
 from src.config import load_config
 from src.errors import (
     CATEGORIES,
+    answer_label_table,
     categorize,
     error_table,
     flip_table,
@@ -158,6 +159,43 @@ def test_pick_examples_reproducible_and_short_pool():
     # Kategoride n'den az örnek varsa olanların hepsi döner; hiç yoksa boş tablo.
     assert len(pick_examples(TWO_CASES, "gecersiz", 3, seed=42, cfg=CFG)) == 1
     assert pick_examples(TWO_CASES, "asiri_temkin", 3, seed=42, cfg=CFG).empty
+
+
+def test_answer_label_table_counts_and_reversal_direction():
+    rows = [
+        # TR, A: 2 ters çevirme (sonra -> önce), 1 doğru önce, 1 geçersiz.
+        record("T01", "A", "sonra", "önce"),
+        record("T02", "A", "sonra", "önce"),
+        record("T03", "A", "önce", "önce"),
+        record("T04", "A", "önce", ""),
+        # EN, A: iki yönde birer ters çevirme, bir tahmin yürütme, bir aşırı temkin.
+        record("T01", "A", "before", "after", lang="en"),
+        record("T02", "A", "after", "before", lang="en"),
+        record("T03", "A", "cannot be determined", "before", lang="en"),
+        record("T04", "A", "before", "cannot be determined", lang="en"),
+    ]
+    table = answer_label_table(rows, CFG).set_index("lang")
+    assert list(table.columns) == [
+        "model",
+        "condition",
+        "once",
+        "sonra",
+        "belirlenemez",
+        "gecersiz",
+        "ters_sonra_once",
+        "ters_once_sonra",
+    ]
+    tr, en = table.loc["tr"], table.loc["en"]
+    # İngilizce etiketler Türkçeleriyle aynı sütunlara düşer (before = önce ...).
+    assert (tr["once"], tr["sonra"], tr["belirlenemez"], tr["gecersiz"]) == (3, 0, 0, 1)
+    assert (en["once"], en["sonra"], en["belirlenemez"], en["gecersiz"]) == (2, 1, 1, 0)
+    assert (tr["ters_sonra_once"], tr["ters_once_sonra"]) == (2, 0)
+    assert (en["ters_sonra_once"], en["ters_once_sonra"]) == (1, 1)
+    # Etiket sütunlarının toplamı metin sayısı; iki yönün toplamı ters çevirme sayısı.
+    labels = table[["once", "sonra", "belirlenemez", "gecersiz"]].sum(axis=1)
+    assert (labels == 4).all()
+    reversed_ = error_table(rows, CFG).set_index("lang")["ters_cevirme"]
+    assert ((table["ters_sonra_once"] + table["ters_once_sonra"]) == reversed_).all()
 
 
 def test_plot_errors_writes_png(tmp_path):

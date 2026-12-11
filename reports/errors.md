@@ -37,6 +37,27 @@ Aynı vaka, aynı model ve dilde üç koşulda: üçünde de doğru, koşula gö
 | Qwen-7B | TR | 16 | 18 | 16 | 17 | 1 | 13 | 1 |
 | Qwen-7B | EN | 20 | 25 | 5 | 6 | 9 | 10 | 6 |
 
+## Modelin yazdığı etiketlerin dağılımı (model × dil × koşul)
+
+Kaynak: `reports/answer_labels.csv`. Her satır 50 cevap. Etiket sütunları dilden bağımsız: önce = before,
+sonra = after, belirlenemez = cannot be determined. Her hücrede doğru etiketi önce olan 17, sonra olan 17,
+belirlenemez olan 16 vaka var; hep "önce" yazan bir model 17/50 doğru yapar.
+
+| Model | Dil | Koşul | önce | sonra | belirlenemez | Geçersiz | Ters: sonra → önce | Ters: önce → sonra |
+|---|---|---|---|---|---|---|---|---|
+| Kumru-2B | TR | A | 47 | 0 | 0 | 3 | 17 | 0 |
+| Kumru-2B | TR | B | 39 | 0 | 0 | 11 | 14 | 0 |
+| Kumru-2B | TR | C | 47 | 0 | 0 | 3 | 17 | 0 |
+| Kumru-2B | EN | A | 0 | 0 | 0 | 50 | 0 | 0 |
+| Kumru-2B | EN | B | 0 | 0 | 0 | 50 | 0 | 0 |
+| Kumru-2B | EN | C | 0 | 0 | 0 | 50 | 0 | 0 |
+| Qwen-7B | TR | A | 27 | 16 | 7 | 0 | 4 | 0 |
+| Qwen-7B | TR | B | 46 | 2 | 2 | 0 | 15 | 0 |
+| Qwen-7B | TR | C | 48 | 1 | 1 | 0 | 16 | 0 |
+| Qwen-7B | EN | A | 15 | 27 | 8 | 0 | 1 | 5 |
+| Qwen-7B | EN | B | 17 | 13 | 20 | 0 | 1 | 1 |
+| Qwen-7B | EN | C | 27 | 17 | 6 | 0 | 3 | 0 |
+
 ## Kategoriler ve örnekler
 
 ### Doğru (`dogru`)
@@ -115,7 +136,7 @@ Cevap:
 - Doğru cevap: `sonra`
 - Modelin ham cevabı: `önce`
 
-Toplam 94 cevap. Qwen-7B'de Türkçe ters çevirme A'da 4 iken B'de 15'e, C'de 16'ya çıkıyor; İngilizcede 6 / 2 / 3'te kalıyor. Qwen'in Türkçedeki doğruluk düşüşünün büyük kısmı bu kategoriden geliyor ve iki zarf-fiil yapısında (-dikten sonra, -meden önce) birlikte görülüyor. Beklediğimiz "C'de B'den belirgin şekilde fazla" deseni ise görülmedi (16'ya 15). Kumru'da ters çevirme koşuldan bağımsız (17 / 14 / 17). Seçilen örneklerin üçünde de doğru cevap "sonra" iken model "önce" yazmış.
+Toplam 94 cevap. Qwen-7B'de Türkçe ters çevirme A'da 4 iken B'de 15'e, C'de 16'ya çıkıyor; İngilizcede 6 / 2 / 3'te kalıyor. Qwen'in Türkçedeki doğruluk düşüşünün büyük kısmı bu kategoriden geliyor. Ancak Türkçedeki ters çevirmelerin hepsi aynı yönde: doğru cevap "sonra" iken model "önce" yazmış (Qwen 4 + 15 + 16, Kumru 17 + 14 + 17); "önce" → "sonra" yönünde hiç yok. İngilizcede iki yön de var (before → after 6, after → before 5). Yapıyı ters okuyan bir modelin iki yönde de hata yapması beklenirdi. Bu yüzden Türkçedeki artış, yapıyı ters okumaktan çok, iki zarf-fiil yapısında (-dikten sonra, -meden önce) "önce" etiketine çökmeye benziyor: Qwen Türkçede A'da 50 cevabın 27'sinde "önce" yazarken B'de 46'sında, C'de 48'inde yazıyor. Bu çökme de yapıya bağlı: B cümlelerinde "sonra" kelimesi geçtiği hâlde model "önce" diyor, yani yalnızca cümledeki kelimeyi kopyalamıyor. Beklediğimiz "C'de B'den belirgin şekilde fazla" deseni görülmedi (16'ya 15). İki koşulda da model neredeyse her zaman "önce" yazdığı için bu fark beklenmez. Kumru'da ters çevirme koşuldan bağımsız (17 / 14 / 17): Kumru geçerli Türkçe cevaplarının hepsinde (133/133) "önce" yazmış. Seçilen örneklerin üçünde de doğru cevap "sonra" iken model "önce" yazmış.
 
 ### Tahmin yürütme (`tahmin_yurutme`)
 
@@ -154,7 +175,7 @@ Answer:
 - Doğru cevap: `cannot be determined`
 - Modelin ham cevabı: `before`
 
-En sık hata kategorisi (107 cevap). Her hücrede doğru cevabı "belirlenemez" olan 16 vaka var. Qwen bu 96 vakanın 67'sinde önce ya da sonra yazmış; TR-C'de 16 vakanın 16'sında. Kumru Türkçede 48 vakanın 40'ında tahmin yürütmüş. Bu desen iki dilde ve üç koşulda da görüldüğü için cümle yapısından çok, bilginin yetmediğini fark etmeme sorunu olarak görünüyor.
+En sık hata kategorisi (107 cevap). Her hücrede doğru cevabı "belirlenemez" olan 16 vaka var. Qwen bu 96 vakanın 67'sinde önce ya da sonra yazmış; TR-C'de 16 vakanın 16'sında. Kumru Türkçede 48 vakanın 40'ında tahmin yürütmüş. Bu desen iki dilde ve üç koşulda da görülüyor. İngilizcede cümle yapısından çok, bilginin yetmediğini fark etmeme sorunu olarak görünüyor. Türkçede ise aynı "önce" eğilimi de işin içinde: Qwen'in Türkçedeki 41 tahmin yürütmesinin 36'sında, Kumru'nun 40 tahmin yürütmesinin hepsinde yazılan etiket "önce".
 
 ### Aşırı temkin (`asiri_temkin`)
 
@@ -240,19 +261,19 @@ Answer:
 
 *Hipotez: Türkçede doğruluk en yüksek "-den önce" (A) koşulunda, en düşük "-meden önce" (C) koşulunda olacak.*
 
-Qwen-7B'de destekleniyor. Türkçede doğruluk A'da en yüksek (33/50), C'de en düşük (17/50); B arada kalıyor (21/50). Aynı 50 vakadan 17'si A'da doğruyken C'de yanlışa dönüyor, tersi yalnızca 1 vaka. Kumru-2B'de desteklenmiyor: koşullar arasında fark yok (16 / 14 / 15) ve üçü de en sık etiket taban çizgisinin (%34) altında. Kumru'nun cevapları yapıdan çok etiket eğilimine bağlı görünüyor.
+Qwen-7B'de destekleniyor. Türkçede doğruluk A'da en yüksek (33/50), C'de en düşük (17/50); B arada kalıyor (21/50). Aynı 50 vakadan 17'si A'da doğruyken C'de yanlışa dönüyor, tersi yalnızca 1 vaka. Hipotez yalnızca doğruluk sırasını öngördüğü için bu karar değişmiyor. Ama düşüşün mekanizması yapıyı ters okuma değil, zarf-fiil yapılarında "önce" etiketine çökme gibi görünüyor: Qwen TR-B'de 50 cevabın 46'sında, TR-C'de 48'inde "önce" yazıyor (TR-A'da 27). Türkçedeki ters çevirmelerin hepsi sonra → önce yönünde. TR-C doğruluğu (17/50), hep "önce" yazan bir modelin skoruna (taban çizgisi) eşit. Kumru-2B'de desteklenmiyor: koşullar arasında fark yok (16 / 14 / 15) ve üçü de en sık etiket taban çizgisinin (%34) altında. Kumru'nun cevapları yapıdan çok etiket eğilimine bağlı görünüyor (133 geçerli Türkçe cevabının hepsi "önce").
 
 ### H2
 
 *Hipotez: A, B ve C arasındaki fark Türkçede İngilizceden daha büyük olacak.*
 
-Qwen-7B'de destekleniyor. Türkçede A'dan C'ye 16 vakalık düşüş var; İngilizcede ise C, A'dan 3 vaka yüksek (34 → 37). Ters çevirme de yalnızca Türkçede, B ve C koşullarında artıyor. Kumru'da test edilemiyor, çünkü İngilizce cevaplarının hepsi geçersiz.
+Qwen-7B'de destekleniyor. Türkçede A'dan C'ye 16 vakalık düşüş var; İngilizcede ise C, A'dan 3 vaka yüksek (34 → 37). Ters çevirme de yalnızca Türkçede, B ve C koşullarında artıyor ve hep sonra → önce yönünde. Yani fark, yapıyı ters okumaktan çok Türkçe zarf-fiil yapılarında "önce" etiketine çökmeden geliyor gibi görünüyor (Qwen Türkçede "önce" yazılan cevaplar: A 27, B 46, C 48). Kumru'da test edilemiyor, çünkü İngilizce cevaplarının hepsi geçersiz.
 
 ### H3
 
 *Hipotez: Türkçe uyarlanmış model, çok dilli modele göre yapılar arasında daha az fark gösterecek.*
 
-Test edilemiyor. Kumru'nun koşullar arası farkı küçük (en fazla 2 vaka), ama bunun nedeni yapılara dayanıklılık değil: doğruluğu her koşulda taban çizgisinin altında ve İngilizcede hiç geçerli cevabı yok. Ayrıca modeller arasındaki boyut farkı (2B / 7B) planladığımızdan büyük. Bu yüzden "Türkçe uyarlanmış model daha az fark gösteriyor" diyemiyoruz.
+Test edilemiyor. Kumru'nun koşullar arası farkı küçük (en fazla 2 vaka), ama bunun nedeni yapılara dayanıklılık değil: doğruluğu her koşulda taban çizgisinin altında ve İngilizcede hiç geçerli cevabı yok. Ayrıca modeller arasındaki boyut farkı (2B / 7B) planladığımızdan büyük. Bu yüzden "Türkçe uyarlanmış model daha az fark gösteriyor" diyemiyoruz. Kumru'nun "önce" eğilimi bu kararı güçlendiriyor: 133 geçerli Türkçe cevabının hepsinde "önce" yazmış ve 45 doğru cevabının hepsi doğru etiketi "önce" olan vakalar. Koşullar arasındaki küçük fark, yapılara dayanıklılıktan değil, her koşulda aynı etiketi yazmasından geliyor.
 
 ### H4
 

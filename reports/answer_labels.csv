@@ -1,0 +1,13 @@
+﻿model,lang,condition,once,sonra,belirlenemez,gecersiz,ters_sonra_once,ters_once_sonra
+kumru,tr,A,47,0,0,3,17,0
+kumru,tr,B,39,0,0,11,14,0
+kumru,tr,C,47,0,0,3,17,0
+kumru,en,A,0,0,0,50,0,0
+kumru,en,B,0,0,0,50,0,0
+kumru,en,C,0,0,0,50,0,0
+qwen7b,tr,A,27,16,7,0,4,0
+qwen7b,tr,B,46,2,2,0,15,0
+qwen7b,tr,C,48,1,1,0,16,0
+qwen7b,en,A,15,27,8,0,1,5
+qwen7b,en,B,17,13,20,0,1,1
+qwen7b,en,C,27,17,6,0,3,0
