@@ -144,3 +144,22 @@ generation:
 #                    A'dakileri geçersiz sayıyordu; koşullar arasında yapay fark yaratıyordu.
 scoring:
   rule: only_label
+
+# İyileştirme çalışması (Aşama 11). Ana deneyin 300 metni yalnızca talimat değiştirilerek yeniden
+# çalıştırılır: model önce geliş sırasını, son satıra cevabı yazar (reports/asama-11.md).
+# Yukarıdaki dondurulmuş bölümler değişmez; burada olmayan üretim ayarları generation'dan okunur.
+improvement:
+  base_run: full # metinlerin alındığı çalıştırma: data/prompts/full_prompts.jsonl
+  run: improve # data/prompts/improve_prompts.jsonl, data/responses/improve_{model}.jsonl
+  id_suffix: "-imp" # V001-tr-A -> V001-tr-A-imp
+  max_new_tokens: 150 # sıra + cevap satırı için; öteki ayarlar generation'daki gibi (greedy)
+  # Ana deneydeki "Yalnızca istenen kelimeyi yaz." / "Write only the requested word." çıkarıldı:
+  # sırayı yazdırma talimatıyla çelişiyor.
+  system:
+    tr: "Sen mantık sorularını yanıtlayan bir asistansın."
+    en: "You are an assistant that answers logic questions."
+  # Soru satırında soru cümlesinden ("...önce mi geldi, sonra mı?") sonraki talimatın yerine geçer.
+  # TR'de "Türkçe olarak": ana deneydeki gibi (Pilot 1'de Qwen TR metinlere İngilizce cevap veriyordu).
+  instruction:
+    tr: "Önce kişilerin geliş sırasını yaz; sırası bilinmeyenleri belirt. Son satıra yalnızca cevabı Türkçe olarak yaz: önce, sonra ya da belirlenemez."
+    en: "First write the order in which the people arrived; mark those whose order is unknown. On the last line, write only the answer: before, after, or cannot be determined."
