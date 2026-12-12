@@ -45,13 +45,113 @@ yapılarında neredeyse her soruya "önce" yazmasından geliyor; Kumru-2B ise T�
 
 ## Test seti ve yöntem
 
-_(Miray yazacak: vaka kuralları, cevap programı, üç koşul ve örnek tablo, pilot ve dondurma,
-denklik kontrolü.)_
+**Senaryo ve vakalar.** Her vakada 3–5 kişi bir laboratuvara sırayla geliyor. Program önce gizli
+bir geliş sırası seçiyor, sonra bu sıradan "X, Y'den önce geldi" biçiminde 2–4 ipucu çıkarıyor;
+ipuçları gizli sıradan geldiği için hiçbir zaman çelişmiyor. Vakalar şu kurallara uyuyor
+(`src/generate.py`, `check_cases`):
+
+- Her kişi en az bir ipucunda geçiyor.
+- İpucu sayısı en az 2 ya da kişi sayısının 2 eksiği, hangisi büyükse o; en çok 4 ya da olası
+  ikili sayısının bir eksiği, hangisi küçükse o. Buna göre 3 kişilik vakalarda tam 2 ipucu var.
+- Sorulan iki kişi hiçbir ipucunda birlikte geçmiyor; cevap metinden doğrudan okunamıyor, çıkarım
+  gerekiyor.
+- Gereksiz ipucu yok: bir ipucu çıkarıldığında kalan ipuçları aynı sırayı yine veriyorsa aday
+  reddediliyor.
+- Kişi sayısı × etiket ortak kotası var; böylece kişi sayısı ile cevap birbirine bağlı kalmıyor.
+
+Tam set 50 vaka (`seed: 42`), pilot seti 10 vaka (`pilot_seed: 7`); ikisi arasında ortak vaka yok.
+Etiket dağılımı 17 önce / 17 sonra / 16 belirlenemez; kişi sayısı 16 / 17 / 17 (3 / 4 / 5 kişi);
+ipucu sayısı 18 / 15 / 17 (2 / 3 / 4 ipucu) (`reports/asama-08.md`).
+
+**Cevap programı.** Doğru cevabı ne biz ne de bir model veriyor; `src/solver.py` bulur. Program
+kişilerin bütün sıralamalarını deniyor (5 kişide 5! = 120) ve ipuçlarına uyanları ayırıyor. Uyan
+sıralamaların hepsinde soruda ilk geçen kişi öndeyse cevap "önce", hepsinde arkadaysa "sonra",
+ikisi de görülüyorsa "belirlenemez". Örnek (V011): "Selin, Ece'den önce geldi. Selin, Ali'den önce
+geldi." Soru: "Ece, Ali'den önce mi geldi, sonra mı?" Uyan iki sıralama var (Selin–Ece–Ali ve
+Selin–Ali–Ece); Ece birinde Ali'den önce, ötekinde sonra. Cevap: belirlenemez.
+
+**Üç koşul.** Vakalar aynı kalıyor, yalnızca ipucu cümlesinin kalıbı değişiyor; kişiler, ipuçlarının
+sırası, soru, talimat ve sistem mesajı üç koşulda karakteri karakterine aynı (`config.yaml` →
+`prompts`). Örnek, V002 (cevap: sonra; soru: "Zeynep, Ece'den önce mi geldi, sonra mı?"):
+
+| Koşul | Türkçe | İngilizce |
+|---|---|---|
+| A: -den önce | Ece, Kaan'dan önce geldi. Kaan, Zeynep'ten önce geldi. | Ece arrived before Kaan. Kaan arrived before Zeynep. |
+| B: -dikten sonra | Ece geldikten sonra Kaan geldi. Kaan geldikten sonra Zeynep geldi. | After Ece arrived, Kaan arrived. After Kaan arrived, Zeynep arrived. |
+| C: -meden önce | Kaan gelmeden önce Ece geldi. Zeynep gelmeden önce Kaan geldi. | Before Kaan arrived, Ece arrived. Before Zeynep arrived, Kaan arrived. |
+
+A temel çizgi. B'de olaylar gerçekleştiği sırayla anılıyor ama cümlede "sonra" geçiyor. C'de sonra
+gelen kişi cümlede önce anılıyor. 50 vaka × 2 dil × 3 koşul = 300 metin
+(`data/prompts/full_prompts.jsonl`).
+
+**Pilot ve dondurma.** Tam deneyden önce 10 pilot vakada (60 metin) üç pilot çalıştırdık
+(`reports/pilot.md`):
+
+- **Pilot 1** (Kumru-2B, Qwen2.5-3B): Kumru İngilizcede soruyu tekrar ediyordu, Qwen Türkçe
+  metinlere İngilizce "after" yazıyordu ve Qwen-3B A koşulunda iki dilde de 10'da 4 ya da daha az
+  doğru yaptı.
+- **Pilot 2:** Talimata "Soruyu tekrar etme" ve Türkçede "Türkçe olarak" eklendi; mesajın son
+  satırına "Cevap:" / "Answer:" kondu; Qwen2.5-7B (4-bit) denendi.
+- **Pilot 3:** Türkçe model için Kumru float32 ile Turkcell-LLM-7b-v1 (4-bit) karşılaştırıldı.
+  float32 Kumru'nun 60 cevabından hiçbirini değiştirmedi, Turkcell ölçütlerin hiçbirini geçmedi;
+  Kumru float16 ile kaldı.
+
+Kararlarda A/B/C arasındaki farklara bakılmadı. Yalnızca genel ölçütler kullanıldı: her dilde
+geçersiz cevap oranı %20'nin altında mı, model üç etiketi de kullanıyor mu, A koşulunda her dilde
+10'da en az 5 doğru var mı. Pilotlardan sonra ayarlar donduruldu (git etiketi `deney-dondur`) ve tam
+set yalnızca dondurulmuş kodla üretildi. Etiketten sonra deneyi üreten ve puanlayan kod (generate,
+render, solver, scoring, run_models) ve config.yaml'ın dondurulmuş bölümleri değişmedi; sonradan
+yalnızca analiz modülleri (analysis, errors, improvement) ve iyileştirme çalışması için ayrı bir
+improvement bölümü eklendi.
+
+**Denklik kontrolü.** Her dil × koşul grubundan 10'ar metin (60 metin) karşı dildeki karşılığıyla
+yan yana okundu; yarısını Miray, yarısını Aleyna okudu (`reports/denklik.csv`). Her metin için "doğal
+mı?" ve "iki dil denk mi?" soruldu; 120 kararın hepsi "evet". İki not düştük, ikisi de bütün
+metinlerde aynı ve anlamı etkilemiyor: Türkçe talimatta hitap karışık ("Soruyu tekrar etme" sen,
+"yazın" siz); "Türkçe olarak" dil şartı yalnızca Türkçe talimatta var (pilottaki dil karışması
+yüzünden bilerek eklendi).
 
 ## Modeller, promptlar, ayarlar ve puanlama
 
-_(Miray yazacak: model tablosu, sistem mesajı ve soru şablonu, üretim ayarları, puanlama
-kuralı.)_
+**Modeller.** Biri Türkçeye uyarlanmış, biri çok dilli iki açık modeli Hugging Face'ten sabit
+revision ile yükledik (`config.yaml` → `models`):
+
+| Kısa ad | Model | Tür | Boyut | Revision | Lisans | Yükleme |
+|---|---|---|---|---|---|---|
+| Kumru-2B | `vngrs/Kumru-2B` | Türkçe uyarlanmış | 2B | `0b3cf37f657ef4013bdc99598545f5d317bd7397` | Apache-2.0 | float16 |
+| Qwen-7B | `Qwen/Qwen2.5-7B-Instruct` | Çok dilli | 7B | `a09a35458c702b33eeacc393d103063234e8bc28` | Apache-2.0 | 4-bit (NF4), hesaplama float16 |
+
+İki model arasındaki boyut farkı büyük (2B / 7B). Qwen-7B float16 ile T4'e sığmadığı için 4-bit
+yüklendi. Modeller karşılaştırılırken bu iki fark akılda tutulmalı.
+
+**Prompt.** Kullanıcı mesajı üç satır: ipuçları, soru satırı, cevap satırı. `{Q1}`, `{Q2}` sorulan
+kişiler; `{Q2_den}` ayrılma hâli.
+
+| | Türkçe | İngilizce |
+|---|---|---|
+| Sistem | Sen mantık sorularını yanıtlayan bir asistansın. Yalnızca istenen kelimeyi yaz. | You are an assistant that answers logic questions. Write only the requested word. |
+| Soru | Soru: {Q1}, {Q2_den} önce mi geldi, sonra mı? Soruyu tekrar etme. Yalnızca şu kelimelerden birini Türkçe olarak yazın: önce, sonra, belirlenemez. | Question: Did {Q1} arrive before or after {Q2}? Do not repeat the question. Write only one of these: before, after, cannot be determined. |
+| Cevap satırı | Cevap: | Answer: |
+
+**Ayarlar.** Greedy çözümleme (`do_sample: false`), `max_new_tokens: 20`, `repetition_penalty: 1.0`
+(Qwen'in kendi ayarındaki 1,05 kapatıldı; iki model aynı koşulda çalışsın diye). Google Colab, Tesla
+T4. Sürümler: Python 3.13.16, torch 2.14.1+cu130, transformers 5.24.1, accelerate 1.16.0,
+huggingface_hub 1.33.0, bitsandbytes 0.50.2 (`requirements-colab.txt`). Belirlenimcilik kontrolü:
+her modelde ilk 5 metin ikinci kez çalıştırıldı, hiçbir cevap değişmedi (`reports/asama-08.md`).
+
+**Puanlama** (`src/scoring.py`, kural `only_label`). Bir cevap, baştaki "Cevap:" / "Answer:",
+noktalama ve boşluk atıldıktan sonra yalnızca bir etiketse geçerlidir. Büyük-küçük harf önemsiz
+(Türkçede "İ → i" ve "I → ı" ayrıca çevriliyor); metin önce Unicode NFC'ye getiriliyor, böylece iki
+parça hâlinde gelen "ö" da tanınıyor. Geçersiz cevaplar yanlış sayılıyor ve paydadan çıkarılmıyor
+(doğruluk = doğru / 50).
+
+Kural pilotta iki kez değişti. İlk kural (cevapta tek bir etiket) Kumru'nun soruyu tekrar eden
+cümlelerini ("Did X arrive before Y?") geçerli sayıyordu. Pilot 2'de etiketin ilk kelime olması şartı
+eklendi; bu kez İngilizce ipucu tekrarları koşula göre farklı puanlandı: B ve C kalıpları etiketle
+başladığı için ("After X arrived, …", "Before Y arrived, …") geçerli, A kalıbındakiler ("X arrived
+before Y.") geçersiz sayılıyordu. Bu, yapı farkı olmayan yerde koşullar arasında yapay bir fark
+yaratıyordu. `only_label` bu tekrarların üçünü de geçersiz sayıyor ve talimattaki "yalnızca bir
+kelime" şartıyla uyumlu.
 
 ## Sonuçlar
 
@@ -97,11 +197,103 @@ Türkçe koşulları arasındaki farklar 1–2 vaka.
 
 ## Hata analizi
 
-_(Miray yazacak: kategori tablosu, değişen vakalar, örnekler, hipotezlerin durumu.)_
+Her yanlış cevabı tek bir kategoriye koyduk (`src/errors.py`; kurallar `reports/asama-10.md`'de):
+
+| Kategori | Kural |
+|---|---|
+| Ters çevirme | Doğru cevap önce/sonra, model tersini yazmış |
+| Tahmin yürütme | Doğru cevap belirlenemez, model önce ya da sonra yazmış |
+| Aşırı temkin | Doğru cevap önce/sonra, model belirlenemez yazmış |
+| Geçersiz | Puanlama etiketi bulamamış |
+
+**Kategori sayıları, Qwen-7B** (her satır 50 metin; `reports/errors.csv`):
+
+| Dil | Koşul | Doğru | Ters çevirme | Tahmin yürütme | Aşırı temkin | Geçersiz |
+|---|---|---|---|---|---|---|
+| TR | A | 33 | 4 | 11 | 2 | 0 |
+| TR | B | 21 | 15 | 14 | 0 | 0 |
+| TR | C | 17 | 16 | 16 | 1 | 0 |
+| EN | A | 34 | 6 | 9 | 1 | 0 |
+| EN | B | 30 | 2 | 7 | 11 | 0 |
+| EN | C | 37 | 3 | 10 | 0 | 0 |
+
+Kumru-2B'nin Türkçe yanlışları koşuldan bağımsız olarak ters çevirme (17 / 14 / 17) ve tahmin
+yürütmeden (14 / 11 / 15) oluşuyor; İngilizcedeki 150 cevabının hepsi geçersiz (çoğunlukla bir ipucu
+cümlesini ya da soruyu tekrar ediyor). Tam tablo: `reports/errors.md`.
+
+![Model, dil ve koşula göre hata kategorileri](figures/fig2_hatalar.png)
+
+_Şekil 2. Yanlış cevapların kategorilere dağılımı (50 metinde)._
+
+**"Önce"ye çökme.** Qwen'in Türkçe doğruluk düşüşünde ters çevirmenin payı büyük (A 4, B 15, C 16).
+Ancak bu ters çevirmelerin hepsi aynı yönde: doğru cevap "sonra" iken model "önce" yazmış; ters yönde
+hiç yok. İngilizcede iki yön de var (before → after 6, after → before 5). Modelin yazdığı etiketler
+deseni açıkça gösteriyor (`reports/answer_labels.csv`): Qwen Türkçede 50 cevabın A'da 27'sinde, B'de
+46'sında, C'de 48'inde "önce" yazıyor (İngilizcede 15, 17, 27). Kumru geçerli Türkçe cevaplarının
+hepsinde (133/133) "önce" yazıyor. Yapıyı ters okuyan bir modelin iki yönde de hata yapması
+beklenirdi; görülen desen iki zarf-fiil yapısında "önce" etiketine çökmeye benziyor. B cümlelerinde
+"sonra" kelimesi geçtiği hâlde model "önce" yazıyor, yani yalnızca cümledeki kelimeyi kopyalamıyor.
+
+**Değişen vakalar** (`reports/flips.csv`). Qwen Türkçede 17 vaka A'da doğru, C'de yanlış; tersi
+yalnızca 1 vaka. İngilizcede değişim iki yönde de var (A✓ C✗ 6, A✗ C✓ 9). Kumru'nun Türkçe koşulları
+arasındaki fark 1–2 vaka.
+
+**Örnekler** (her kategoriden biri; `reports/errors.md`'deki seed 42 örneklerinden):
+
+| Kategori | Metin | Model | Doğru cevap | Modelin cevabı |
+|---|---|---|---|---|
+| Doğru | V024-tr-A: "Kaan, Umut'tan önce geldi. Umut, Ece'den önce geldi." Soru: Kaan, Ece'den önce mi geldi, sonra mı? | Kumru-2B | önce | önce |
+| Ters çevirme | V005-tr-A: "Deniz, Ece'den önce geldi. Ece, Zeynep'ten önce geldi." Soru: Zeynep, Deniz'den önce mi geldi, sonra mı? | Kumru-2B | sonra | önce |
+| Tahmin yürütme | V003-tr-C: "Kaan gelmeden önce Cem geldi. Kaan gelmeden önce Selin geldi." Soru: Cem, Selin'den önce mi geldi, sonra mı? | Kumru-2B | belirlenemez | önce |
+| Aşırı temkin | V002-en-B: "After Ece arrived, Kaan arrived. After Kaan arrived, Zeynep arrived." Question: Did Zeynep arrive before or after Ece? | Qwen-7B | after | cannot be determined |
+| Geçersiz | V002-en-B (aynı metin) | Kumru-2B | after | After Ece arrived, Kaan arrived. |
+
+**Hipotezler** (gerekçeler `reports/errors.md`'de):
+
+| | Hipotez | Durum | Kısa gerekçe |
+|---|---|---|---|
+| H1 | Türkçede doğruluk A'da en yüksek, C'de en düşük | Qwen-7B'de destekleniyor; Kumru-2B'de desteklenmiyor | Qwen TR 33 / 21 / 17; düşüş "önce"ye çökmeyle birlikte görülüyor. Kumru 16 / 14 / 15, üçü de taban çizgisinin (17/50) altında |
+| H2 | Koşullar arası fark Türkçede İngilizceden büyük | Qwen-7B'de destekleniyor; Kumru-2B'de test edilemiyor | Qwen TR'de A→C 16 vaka düşüş, EN'de 3 vaka artış (34 → 37). Kumru'nun İngilizce cevaplarının hepsi geçersiz |
+| H3 | Türkçe uyarlanmış model yapılar arasında daha az fark gösterir | Test edilemiyor | Kumru'nun küçük farkı her koşulda "önce" yazmasından geliyor (133/133); İngilizcede geçerli cevabı yok; boyut farkı büyük |
+| H4 | "Belirlenemez" vakalarında modeller sık tahmin yürütür | Destekleniyor | Qwen 96 cevabın 67'sinde, Kumru Türkçede 48 cevabın 40'ında önce/sonra yazıyor; en sık hata kategorisi (107 cevap) |
 
 ## İyileştirme çalışması
 
-_(Miray yazacak: `reports/improvement.md`'den kısaltılmış hâli.)_
+**Ne denendi, neden?** Hata analizinde Qwen-7B'nin Türkçe B ve C koşullarında "önce" etiketine
+çöktüğünü gördük. İlgili çalışmalardaki "önce ara temsil, sonra cevap" fikrinden yola çıkarak
+modelden cevaptan önce kişilerin geliş sırasını yazmasını istedik. Aynı 300 metin kullanıldı;
+yalnızca talimat değişti: "Önce kişilerin geliş sırasını yaz; sırası bilinmeyenleri belirt. Son
+satıra yalnızca cevabı Türkçe olarak yaz: önce, sonra ya da belirlenemez." Sistem mesajındaki
+"Yalnızca istenen kelimeyi yaz." cümlesi yeni talimatla çeliştiği için çıkarıldı, `max_new_tokens`
+150 oldu ve ana deneyin puanlama kuralı cevabın son satırına uygulandı (`reports/asama-11.md`,
+`reports/improvement.md`).
+
+**Sonuç: iyileşme olmadı.** Qwen-7B'nin doğruluğu altı grubun hepsinde düştü
+(`reports/improvement.csv`):
+
+| Dil | Koşul | Eski doğru | Yeni doğru | Fark |
+|---|---|---|---|---|
+| TR | A | 33 | 18 | −15 |
+| TR | B | 21 | 7 | −14 |
+| TR | C | 17 | 15 | −2 |
+| EN | A | 34 | 23 | −11 |
+| EN | B | 30 | 9 | −21 |
+| EN | C | 37 | 14 | −23 |
+
+**Düşüşün kaynağı iki dilde farklı.** Qwen'in 300 cevabının 138'i geçersiz (ana deneyde 0).
+İngilizcede 94 geçersizin 70'inde model açıklama yazarken 150 token sınırında kesilmiş ve son satıra
+ulaşamamış; Türkçede 44 geçersizin 42'sinde son satır etiket yerine bir cümle. Yalnızca eski
+çalıştırmada doğru olan vakalarda yeni cevap İngilizcede 63'te 57 kez, Türkçede 37'de yalnızca 17
+kez geçersiz. Yani İngilizcedeki düşüş büyük ölçüde biçim sorunlarından, Türkçedeki düşüşün yarıdan
+fazlası ise geçerli ama yanlış cevaplardan geliyor. Türkçedeki "önce" eğilimi geçerli cevaplarda
+sürüyor: B'de 28 geçerli cevabın 20'si, C'de 38'in 31'i "önce" (`reports/improvement_labels.csv`).
+Kumru'nun davranışı değişmedi: sırayı yazmadı, geçerli Türkçe cevaplarının hepsi yine "önce"
+(139/139), İngilizce cevaplarının hepsi yine geçersiz.
+
+**Sınırlılıklar.** Talimat ve sistem mesajı birlikte değişti; fark ikisinin toplam etkisi. 150 token
+İngilizce açıklamalar için kısa kaldı; sonucu gördükten sonra ayarı değiştirmedik, çünkü bu yalnızca
+iyi çıkan sonucu raporlama riski taşırdı. Kesilme, token sayısı yerine cümlenin yarıda bitmesine
+bakan yaklaşık bir kuralla bulundu.
 
 ## Sonuç, sınırlılıklar ve kaynaklar
 
