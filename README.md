@@ -6,6 +6,8 @@ SEC 401.2 Yapay Zeka (ALKÜ Bilgisayar Mühendisliği) · Proje 2: Zamansal akı
 
 **Video:** _(YouTube "liste dışı" linki eklenecek)_
 
+**Sunum:** [presentation/index.html](presentation/index.html) (tarayıcıda açın, ← → ile ilerleyin, N konuşma notları)
+
 ---
 
 ## Özet ve araştırma sorusu

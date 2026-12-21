@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Order, Different Structure – Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600;700&family=Caveat:wght@600&display=swap">
+<style>
+:root{
+  --paper:#F6F1E6; --paper2:#EDE5D3; --ink:#14213D; --soft:#4A5468; --line:#D8CEB8;
+  --tr:#D9692A; --trd:#A94E16; --en:#2F6DB5; --hl:#F4D35E; --ok:#2E7D5B; --bad:#B3261E;
+  --once:#14213D; --sonra:#8FA9CF; --bel:#D8CFBD;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0F1626;overflow:hidden;font-family:'Inter',Arial,sans-serif;color:var(--ink)}
+#vp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1920px;height:1080px;position:relative;flex:none;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--paper);padding:110px 128px 120px;display:none;overflow:hidden;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 63px,rgba(20,33,61,.055) 63px,rgba(20,33,61,.055) 64px);}
+.slide.cur{display:block}
+.slide.dark{background:var(--ink);color:var(--paper);background-image:none}
+.slide.dark h1,.slide.dark h2{color:var(--paper)}
+.slide::before{content:"";position:absolute;left:96px;top:0;bottom:0;width:3px;background:rgba(217,105,42,.35)}
+.slide.dark::before{background:rgba(244,211,94,.35)}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;color:var(--ink);margin:0}
+h1{font-size:112px;line-height:1.02;font-weight:700;letter-spacing:-.01em}
+h2{font-size:60px;line-height:1.12;font-weight:700}
+h3{font-size:34px;line-height:1.2;font-weight:600}
+p{font-size:30px;line-height:1.45;color:var(--soft)}
+.ey{font-size:24px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--trd);margin-bottom:18px}
+.dark .ey{color:var(--hl)}
+.hand{font-family:'Caveat',cursive;font-size:40px;color:var(--trd)}
+.sm{font-size:24px;line-height:1.45}
+.mark{background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 4px;color:var(--ink);font-weight:700}
+.tr{color:var(--trd);font-weight:700}.en{color:var(--en);font-weight:700}
+.row{display:flex;gap:32px}.col{display:flex;flex-direction:column;gap:24px}
+.card{background:#FCFAF4;border:2px solid var(--line);border-radius:18px;padding:30px 36px;box-shadow:0 2px 0 rgba(20,33,61,.06)}
+.card p{font-size:26px}
+.card .big{font-size:110px;line-height:1;margin-bottom:10px}
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-size:110px;font-weight:700;line-height:1;color:var(--ink)}
+.page{background:#FFFDF7;border:2px solid var(--line);border-radius:6px;padding:40px 52px;box-shadow:6px 8px 0 rgba(20,33,61,.08);position:relative}
+.page .clue{font-size:38px;line-height:1.5;color:var(--ink);font-family:'Inter',sans-serif}
+.page .q{font-size:36px;line-height:1.45;color:var(--trd);font-weight:600;margin-top:22px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:150px;height:76px;padding:0 26px;border-radius:14px;background:var(--ink);color:var(--paper);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:34px}
+.chip.hl{background:var(--tr);color:var(--ink)}
+.chip.ghost{background:transparent;border:3px dashed var(--line);color:var(--soft)}
+.arr{font-size:40px;color:var(--soft);margin:0 14px}
+.tl{display:flex;align-items:center}
+.stamp{display:inline-block;border:6px solid var(--bad);color:var(--bad);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:52px;padding:6px 26px;border-radius:12px;transform:rotate(-6deg)}
+.stamp.ok{border-color:var(--ok);color:var(--ok)}
+.pill{white-space:nowrap;display:inline-block;font-size:24px;font-weight:700;padding:6px 18px;border-radius:999px}
+.p-yes{background:var(--en);color:#fff}.p-no{background:var(--bel);color:var(--ink)}
+table.t{border-collapse:collapse;width:100%}
+table.t th{font-family:'Space Grotesk',sans-serif;font-size:26px;text-align:left;padding:14px 18px;border-bottom:3px solid var(--ink)}
+table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);color:#283044;vertical-align:top}
+.num{text-align:right}
+/* step animation */
+[data-s]{opacity:0;transform:translateY(22px);transition:opacity .45s ease,transform .45s ease}
+[data-s].on{opacity:1;transform:none}
+[data-h].off{opacity:0 !important;pointer-events:none}
+.grow{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.grow.on{transform:scaleY(1)}
+.wide{transform:scaleX(0);transform-origin:0 50%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.wide.on{transform:scaleX(1)}
+.strike{position:relative}
+.strike::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:6px;background:var(--bad);border-radius:3px;transform:scaleX(0) rotate(-4deg);transform-origin:left;transition:transform .5s ease}
+.strike.x::after{transform:scaleX(1) rotate(-4deg)}
+.dim{opacity:.35;transition:opacity .4s}
+.cells{display:grid;grid-template-columns:repeat(25,1fr);gap:6px}
+.cells i{display:block;height:34px;border-radius:5px}
+.strip{display:grid;grid-template-columns:repeat(50,1fr);gap:4px}
+.strip i{display:block;height:58px;border-radius:4px}
+.lg{display:inline-flex;align-items:center;gap:10px;font-size:24px;color:var(--soft);margin-right:28px}
+.lg b{width:26px;height:26px;border-radius:5px;display:inline-block}
+.foot{position:absolute;left:128px;bottom:40px;font-size:22px;color:#8A8F9C;letter-spacing:.04em}
+.dark .foot{color:#7C8AA8}
+/* gezinme */
+#nav{position:fixed;right:22px;bottom:18px;display:flex;gap:6px;align-items:center;z-index:5;font-family:'Inter',sans-serif}
+#nav button{background:rgba(20,33,61,.85);color:#F6F1E6;border:none;border-radius:8px;width:44px;height:38px;font-size:16px;cursor:pointer}
+#nav button:hover{background:#D9692A}
+#pos{color:#C9D3E3;font-size:14px;min-width:84px;text-align:center}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(15,22,38,.95);color:#E8ECF4;font-size:17px;line-height:1.5;padding:16px 24px 60px;display:none;z-index:4}
+#notes.show{display:block}
+#notes b{color:#F4D35E}
+#help{position:fixed;left:16px;bottom:18px;color:#7C8AA8;font-size:13px;z-index:5}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<!-- 1 COVER -->
+<section class="slide dark" data-steps="0" data-note="Speakers: both. We are Miray and Aleyna. Our project measures whether language models give different answers when the same temporal order is expressed with different Turkish constructions.">
+  <p class="ey">SEC 401.2 Artificial Intelligence · Project 2: Temporal reasoning</p>
+  <h1 style="width:1500px;margin-top:40px">Same order,<br>different structure</h1>
+  <p style="font-size:44px;color:#C9D3E3;margin-top:30px;width:1400px">How language models reason about Turkish temporal constructions</p>
+  <div class="tl" style="margin-top:90px">
+    <span class="chip" style="background:#F6F1E6;color:#14213D">Ece</span><span class="arr" style="color:#C9D3E3">→</span>
+    <span class="chip" style="background:#F6F1E6;color:#14213D">Kaan</span><span class="arr" style="color:#C9D3E3">→</span>
+    <span class="chip hl">Zeynep</span>
+    <span class="hand" style="color:#F4D35E;margin-left:30px">who arrived first?</span>
+  </div>
+  <div style="position:absolute;left:128px;bottom:110px;right:128px;display:flex;justify-content:space-between;align-items:flex-end">
+    <p style="font-size:32px;color:#F6F1E6">Aleyna Bağcı · Miray Altunel</p>
+    <p class="sm" style="color:#9FB0CC">ALKÜ Computer Engineering · December 2026</p>
+  </div>
+</section>
+
+<!-- 2 OPENING CASE -->
+<section class="slide" data-steps="5" data-note="Speaker: Aleyna. We show the task with one case (V002). 1) The clues are written into the logbook. 2) The question: did Zeynep arrive before or after Ece? 3) Combining the clues gives the order Ece, Kaan, Zeynep. 4) The correct answer is ‘sonra’ (after). The two people in the question never appear together in a clue, so the answer has to be inferred. 5) We asked this kind of question 300 times, to two models.">
+  <p class="ey">The task</p>
+  <h2>Who arrived at the lab first?</h2>
+  <div class="row" style="margin-top:56px;gap:64px;align-items:flex-start">
+    <div class="page" style="width:900px;min-height:500px">
+      <p class="hand" style="position:absolute;right:30px;top:16px;font-size:32px;color:#8A8F9C">logbook · V002</p>
+      <p class="clue" data-s="1">Ece, Kaan’dan önce geldi.</p>
+      <p class="clue" data-s="1" style="transition-delay:.25s">Kaan, Zeynep’ten önce geldi.</p>
+      <p class="sm" data-s="1" style="color:#8A8F9C;transition-delay:.4s">(Ece arrived before Kaan. Kaan arrived before Zeynep.)</p>
+      <p class="q" data-s="2">Soru: Zeynep, Ece’den önce mi geldi, sonra mı?</p>
+      <p class="sm" data-s="2" style="color:#8A8F9C">(Did Zeynep arrive before or after Ece?)</p>
+      <p class="sm" data-s="2" style="margin-top:10px">Allowed answers: <b>önce</b> (before) · <b>sonra</b> (after) · <b>belirlenemez</b> (cannot be determined)</p>
+    </div>
+    <div class="col" style="flex:1;gap:44px;padding-top:20px">
+      <div data-s="3">
+        <p class="sm" style="margin-bottom:16px">Combining the clues:</p>
+        <div class="tl"><span class="chip">Ece</span><span class="arr">→</span><span class="chip">Kaan</span><span class="arr">→</span><span class="chip hl">Zeynep</span></div>
+      </div>
+      <div data-s="4" class="row" style="align-items:center;gap:28px">
+        <span class="stamp ok">sonra</span>
+        <p class="sm" style="width:440px">= after. The two people in the question never appear in the same clue: the answer can’t be read off the text, it has to be <b>inferred</b>.</p>
+      </div>
+    </div>
+  </div>
+  <div data-s="5" class="card" style="position:absolute;left:128px;right:128px;bottom:96px;display:flex;align-items:center;gap:40px;background:var(--ink);border:none">
+    <p style="color:#F6F1E6;font-size:34px;flex:1">We asked <b style="color:#F4D35E">50 cases × 3 structures × 2 languages = 300 texts</b> to two models.</p>
+    <p class="big" style="color:#F4D35E;font-size:90px">600</p><p style="color:#C9D3E3;width:170px;font-size:28px">answers</p>
+  </div>
+</section>
+
+<!-- 3 RESEARCH QUESTION -->
+<section class="slide" data-steps="3" data-note="Speaker: Aleyna. If a model really works out the order, its answer should not change when the same information is given with a different structure. Turkish is a good test: temporal relations are built with suffixes, the -me in -meden looks like the negation suffix, and in converb constructions the person mentioned first in the sentence may not be the one who arrived first. We also ran the English versions of the same cases for comparison.">
+  <p class="ey">Research question</p>
+  <h2 style="width:1600px;font-size:66px">Does model accuracy change when the same temporal relation is expressed with different Turkish constructions?</h2>
+  <div class="row" style="margin-top:70px">
+    <div class="card" data-s="1" style="flex:1"><h3>Time is built with suffixes</h3><p style="margin-top:12px">Ali’<span class="mark">den</span> önce · gel<span class="mark">dikten</span> sonra · gel<span class="mark">meden</span> önce</p></div>
+    <div class="card" data-s="2" style="flex:1"><h3>“-me” can mislead</h3><p style="margin-top:12px">The “-me” in “gel<span class="mark">me</span>den” has the same form as the negation suffix.</p></div>
+    <div class="card" data-s="3" style="flex:1"><h3>Mentioned first ≠ arrived first</h3><p style="margin-top:12px">In converb constructions, the first person in the sentence may not be the first to arrive.</p></div>
+  </div>
+  <p class="hand" data-s="3" style="margin-top:44px">For comparison: the English versions of the same cases.</p>
+</section>
+
+<!-- 4 THREE CONDITIONS -->
+<section class="slide" data-steps="4" data-note="Speaker: Aleyna. One case, three structures. In A, the person who arrived first is mentioned first. In B, the order is the same but the sentence says ‘sonra’ (after). In C, watch out: the person at the start of the sentence is the one who arrived later. People, clue order, question and correct answer are identical in all three. The last step shows the English versions.">
+  <p class="ey">Three conditions</p>
+  <h2>One case, three different structures</h2>
+  <div class="col" style="margin-top:48px;gap:26px">
+    <div class="row" data-s="1" style="align-items:center;gap:36px">
+      <span class="pill" style="background:var(--ink);color:#F6F1E6;width:230px;text-align:center">A · -den önce</span>
+      <p style="font-size:36px;color:var(--ink);flex:1">Ece, Kaan’<span class="mark">dan önce</span> geldi. Kaan, Zeynep’<span class="mark">ten önce</span> geldi.</p>
+      <p class="en" data-s="4" style="font-size:28px;width:560px">Ece arrived before Kaan. Kaan arrived before Zeynep.</p>
+    </div>
+    <div class="row" data-s="2" style="align-items:center;gap:36px">
+      <span class="pill" style="background:var(--ink);color:#F6F1E6;width:230px;text-align:center">B · -dikten sonra</span>
+      <p style="font-size:36px;color:var(--ink);flex:1">Ece gel<span class="mark">dikten sonra</span> Kaan geldi. Kaan gel<span class="mark">dikten sonra</span> Zeynep geldi.</p>
+      <p class="en" data-s="4" style="font-size:28px;width:560px">After Ece arrived, Kaan arrived. After Kaan arrived, Zeynep arrived.</p>
+    </div>
+    <div class="row" data-s="3" style="align-items:center;gap:36px">
+      <span class="pill" style="background:var(--tr);color:var(--ink);width:230px;text-align:center">C · -meden önce</span>
+      <p style="font-size:36px;color:var(--ink);flex:1"><b style="color:var(--trd)">Kaan</b> gel<span class="mark">meden önce</span> Ece geldi. <b style="color:var(--trd)">Zeynep</b> gel<span class="mark">meden önce</span> Kaan geldi.</p>
+      <p class="en" data-s="4" style="font-size:28px;width:560px">Before Kaan arrived, Ece arrived. Before Zeynep arrived, Kaan arrived.</p>
+    </div>
+  </div>
+  <div class="row" style="margin-top:56px;align-items:center;gap:40px">
+    <div class="tl" data-s="1"><span class="chip">Ece</span><span class="arr">→</span><span class="chip">Kaan</span><span class="arr">→</span><span class="chip hl">Zeynep</span></div>
+    <p class="hand" data-s="3" style="font-size:38px">In C, the first name in the sentence arrived later!</p>
+  </div>
+  <p class="sm" data-s="1" style="margin-top:18px">The correct answer is the same in all three conditions: <b>sonra</b> (after).</p>
+</section>
+
+<!-- 5 TEST SET -->
+<section class="slide" data-steps="3" data-note="Speaker: Miray. We did not write the cases by hand; a program generated them and checked the rules. 3–5 people, 2–4 clues; the clues come from a hidden order, so they never contradict each other. The two people in the question never share a clue, no clue is redundant, and the number of people does not give away the answer. The labels are balanced: 17 before, 17 after, 16 cannot be determined. A model that always gives the same answer gets at most 17/50; that is our baseline.">
+  <p class="ey">Test set</p>
+  <h2>A program generated the cases and their answers</h2>
+  <div class="row" style="margin-top:50px" data-s="1">
+    <div class="card" style="flex:1"><p class="big">50</p><p>cases (seed 42)</p></div>
+    <div class="card" style="flex:1"><p class="big">3–5</p><p>people, 2–4 clues</p></div>
+    <div class="card" style="flex:1"><p class="big">300</p><p>texts: 50 × 3 structures × 2 languages</p></div>
+  </div>
+  <div class="row" style="margin-top:40px;gap:48px;align-items:flex-start">
+    <div class="col" data-s="2" style="flex:1.1;gap:14px">
+      <p class="sm">✓ Clues come from a hidden order and never contradict each other.</p>
+      <p class="sm">✓ The two people in the question never appear in the same clue.</p>
+      <p class="sm">✓ No redundant clues.</p>
+      <p class="sm">✓ People × label quota: the number of people doesn’t give away the answer.</p>
+    </div>
+    <div data-s="3" style="flex:1">
+      <p class="sm" style="margin-bottom:12px"><b>Distribution of correct answers</b></p>
+      <div style="display:flex;height:70px;border-radius:10px;overflow:hidden">
+        <div style="flex:17;background:var(--once);color:#F6F1E6;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700">before 17</div>
+        <div style="flex:17;background:var(--sonra);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700">after 17</div>
+        <div style="flex:16;background:var(--bel);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700">undetermined 16</div>
+      </div>
+      <p class="sm" style="margin-top:16px">A model that always gives the same answer: <b>at most 17/50 (34%)</b>. This is our baseline.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 SOLVER -->
+<section class="slide" data-steps="4" data-note="Speaker: Miray. Neither we nor a model decide the correct answer; a program tries every ordering of the people (120 orderings for 5 people). Example V011: Selin arrived before Ece; Selin arrived before Ali. Question: did Ece arrive before or after Ali? Three people have 6 orderings. The 4 orderings where Selin is not first contradict the clues. In the 2 that remain, Ece is once before Ali and once after. So the answer is ‘belirlenemez’ (cannot be determined).">
+  <p class="ey">The answer program</p>
+  <h2>Try every ordering, drop the ones that don’t fit</h2>
+  <div class="row" style="margin-top:44px;gap:56px;align-items:flex-start">
+    <div class="page" style="width:740px" data-s="1">
+      <p class="hand" style="position:absolute;right:26px;top:12px;font-size:30px;color:#8A8F9C">V011</p>
+      <p class="clue">Selin, Ece’den önce geldi.</p>
+      <p class="clue">Selin, Ali’den önce geldi.</p>
+      <p class="q">Soru: Ece, Ali’den önce mi geldi, sonra mı?</p>
+      <p class="sm" style="color:#8A8F9C;margin-top:12px">(Selin arrived before Ece. Selin arrived before Ali. Did Ece arrive before or after Ali?)</p>
+    </div>
+    <div class="col" style="flex:1;gap:18px" data-s="2">
+      <p class="sm">All 6 possible orderings of 3 people:</p>
+      <div class="tl perm" data-k="ok"><span class="chip">Selin</span><span class="arr">→</span><span class="chip hl">Ece</span><span class="arr">→</span><span class="chip">Ali</span><span class="sm res" style="margin-left:24px;opacity:0;transition:opacity .4s"><b>Ece before</b></span></div>
+      <div class="tl perm" data-k="ok"><span class="chip">Selin</span><span class="arr">→</span><span class="chip">Ali</span><span class="arr">→</span><span class="chip hl">Ece</span><span class="sm res" style="margin-left:24px;opacity:0;transition:opacity .4s"><b>Ece after</b></span></div>
+      <div class="tl perm strike" data-k="x"><span class="chip">Ece</span><span class="arr">→</span><span class="chip">Selin</span><span class="arr">→</span><span class="chip">Ali</span></div>
+      <div class="tl perm strike" data-k="x"><span class="chip">Ece</span><span class="arr">→</span><span class="chip">Ali</span><span class="arr">→</span><span class="chip">Selin</span></div>
+      <div class="tl perm strike" data-k="x"><span class="chip">Ali</span><span class="arr">→</span><span class="chip">Selin</span><span class="arr">→</span><span class="chip">Ece</span></div>
+      <div class="tl perm strike" data-k="x"><span class="chip">Ali</span><span class="arr">→</span><span class="chip">Ece</span><span class="arr">→</span><span class="chip">Selin</span></div>
+    </div>
+  </div>
+  <div data-s="4" class="row" style="position:absolute;left:128px;bottom:110px;align-items:center;gap:32px">
+    <span class="stamp" style="border-color:var(--ink);color:var(--ink)">belirlenemez</span>
+    <p class="sm" style="width:900px">= cannot be determined. If every remaining ordering gives the same result, the answer is <b>before</b> or <b>after</b>; otherwise it is <b>cannot be determined</b>.</p>
+  </div>
+</section>
+
+<!-- 7 PROCESS -->
+<section class="slide" data-steps="5" data-note="Speaker: Miray. We first ran three pilots on a separate 10-case pilot set: the instruction, the answer line, the scoring rule and the models were settled there. We decided only with general criteria and never looked at which structure was harder. Then we froze the settings with a git tag and ran the full experiment. Before that, we read 60 texts side by side with their translations; all 120 judgements were ‘yes’.">
+  <p class="ey">Experimental process</p>
+  <h2>Pilot first, then freeze, then measure</h2>
+  <div style="position:relative;margin-top:90px">
+    <div style="position:absolute;left:0;right:0;top:34px;height:6px;background:var(--line);border-radius:3px"></div>
+    <div class="row" style="gap:40px;position:relative">
+      <div class="col" data-s="1" style="flex:1;gap:16px"><span class="chip" style="width:72px;min-width:72px">1</span><h3>3 pilots</h3><p class="sm">10 cases, 60 texts. Instruction, scoring and models were settled.</p></div>
+      <div class="col" data-s="2" style="flex:1;gap:16px"><span class="chip" style="width:72px;min-width:72px">2</span><h3>General criteria</h3><p class="sm">Invalid &lt; 20% · all three labels used · ≥ 5/10 in A. No look at condition differences.</p></div>
+      <div class="col" data-s="3" style="flex:1;gap:16px"><span class="chip hl" style="width:72px;min-width:72px">3</span><h3>Freeze</h3><p class="sm">git tag “deney-dondur”. The experiment code did not change afterwards.</p></div>
+      <div class="col" data-s="4" style="flex:1;gap:16px"><span class="chip" style="width:72px;min-width:72px">4</span><h3>Full experiment</h3><p class="sm">300 texts × 2 models = 600 answers, on a Colab T4.</p></div>
+    </div>
+  </div>
+  <div class="card" data-s="5" style="margin-top:70px;display:flex;align-items:center;gap:44px">
+    <p class="big" style="font-size:96px">120/120</p>
+    <p style="flex:1"><b>Equivalence check:</b> we read 60 texts side by side with their translations (30 Miray, 30 Aleyna). “Is it natural?” and “are both languages equivalent?” were answered “yes” every time.</p>
+  </div>
+</section>
+
+<!-- 8 MODELS AND SCORING -->
+<section class="slide" data-steps="3" data-note="Speaker: Aleyna. Two open models: one adapted to Turkish (Kumru-2B) and one multilingual (Qwen2.5-7B-Instruct). The size gap is large, which we keep in mind. Greedy decoding, at most 20 tokens, fixed model revisions. Scoring is strict: an answer is valid only if it is a single label; an ‘Answer:’ prefix and punctuation are allowed. A full sentence or a repeated clue is invalid and counts as wrong.">
+  <p class="ey">Models and scoring</p>
+  <h2>Two open models, one strict rule</h2>
+  <div class="row" style="margin-top:48px">
+    <div class="card" data-s="1" style="flex:1"><h3>Kumru-2B</h3><p style="margin-top:10px">vngrs · <b>adapted to Turkish</b> · 2B · float16</p></div>
+    <div class="card" data-s="2" style="flex:1"><h3>Qwen2.5-7B-Instruct</h3><p style="margin-top:10px">Qwen · <b>multilingual</b> · 7B · 4-bit</p></div>
+  </div>
+  <p class="sm" data-s="2" style="margin-top:18px">Greedy decoding · at most 20 tokens · fixed model revision · Colab T4 · identical answers on a second run</p>
+  <div data-s="3" style="margin-top:40px">
+    <p class="sm" style="margin-bottom:14px"><b>Scoring:</b> an answer is valid only if it is a single label. Invalid = wrong; accuracy = correct / 50. <span class="hand" style="font-size:32px">(examples of the rule)</span></p>
+    <div class="row" style="gap:20px">
+      <div class="card" style="flex:1;padding:22px 28px"><p style="font-size:28px;color:var(--ink)">“sonra”</p><p class="sm" style="color:var(--ok)"><b>✓ valid</b></p></div>
+      <div class="card" style="flex:1;padding:22px 28px"><p style="font-size:28px;color:var(--ink)">“Cevap: önce.”</p><p class="sm" style="color:var(--ok)"><b>✓ valid</b></p></div>
+      <div class="card" style="flex:1.4;padding:22px 28px"><p style="font-size:28px;color:var(--ink)">“Zeynep, Ece’den sonra geldi.”</p><p class="sm" style="color:var(--bad)"><b>✗ invalid (sentence)</b></p></div>
+      <div class="card" style="flex:1.4;padding:22px 28px"><p style="font-size:28px;color:var(--ink)">“After Ece arrived, Kaan arrived.”</p><p class="sm" style="color:var(--bad)"><b>✗ invalid (repeated clue)</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 MAIN CHART -->
+<section class="slide" data-steps="4" data-note="Speaker: Aleyna. The main result. In Turkish, Qwen gets 33 correct in A, 21 in B and 17 in C. In English there is no such drop: 34, 30, 37. The dashed line is the baseline: a model that always writes the same label gets 17/50. Turkish C sits exactly on it. Kumru stays below the baseline in Turkish (16, 14, 15), and all of its English answers are invalid. Source: reports/results.csv.">
+  <p class="ey">Main result · correct answers (out of 50)</p>
+  <h2>Qwen-7B drops in Turkish, but not in English</h2>
+  <div class="row" style="margin-top:20px;gap:40px;align-items:flex-start">
+    <svg width="1120" height="660" viewBox="0 0 1120 660" aria-label="Qwen-7B accuracy chart: Turkish 33, 21, 17; English 34, 30, 37; baseline 17">
+      <g font-family="Inter" font-size="26" fill="#14213D">
+        <line x1="70" y1="580" x2="1100" y2="580" stroke="#14213D" stroke-width="3"/>
+        <g data-s="1"><rect x="90" y="18" width="30" height="30" fill="#D9692A"/><text x="132" y="43">Turkish</text></g>
+        <g data-s="2"><rect x="290" y="18" width="30" height="30" fill="#2F6DB5"/><text x="332" y="43">English</text></g>
+        <rect class="grow" data-s="1" x="110" y="250" width="140" height="330" fill="#D9692A"/>
+        <rect class="grow" data-s="1" x="440" y="370" width="140" height="210" fill="#D9692A" style="transition-delay:.15s"/>
+        <rect class="grow" data-s="1" x="770" y="410" width="140" height="170" fill="#D9692A" style="transition-delay:.3s"/>
+        <rect class="grow" data-s="2" x="260" y="240" width="140" height="340" fill="#2F6DB5"/>
+        <rect class="grow" data-s="2" x="590" y="280" width="140" height="300" fill="#2F6DB5" style="transition-delay:.15s"/>
+        <rect class="grow" data-s="2" x="920" y="210" width="140" height="370" fill="#2F6DB5" style="transition-delay:.3s"/>
+        <g font-family="Space Grotesk" font-weight="700" font-size="40" text-anchor="middle">
+          <text data-s="1" x="180" y="235">33</text><text data-s="1" x="510" y="355">21</text><text data-s="1" x="840" y="395">17</text>
+          <text data-s="2" x="330" y="225">34</text><text data-s="2" x="660" y="265">30</text><text data-s="2" x="990" y="195">37</text>
+        </g>
+        <g data-s="3"><line x1="70" y1="410" x2="1100" y2="410" stroke="#14213D" stroke-width="3" stroke-dasharray="14 10"/>
+        </g><g data-s="3"><line x1="500" y1="33" x2="560" y2="33" stroke="#14213D" stroke-width="3" stroke-dasharray="14 10"/><text x="575" y="43" font-size="26">baseline: always the same label = 17</text></g>
+        <text x="255" y="625" text-anchor="middle">A · -den önce</text>
+        <text x="585" y="625" text-anchor="middle">B · -dikten sonra</text>
+        <text x="915" y="625" text-anchor="middle">C · -meden önce</text>
+      </g>
+    </svg>
+    <div class="col" style="flex:1;margin-top:70px">
+      <div class="card" data-s="3"><h3>Turkish C = baseline</h3><p style="margin-top:8px">17/50: the score of a model that always gives the same answer.</p></div>
+      <div class="card" data-s="4"><h3>Kumru-2B</h3><p style="margin-top:8px">TR 16 · 14 · 15, below the baseline. EN 0 · 0 · 0: every answer is invalid.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 CASE BY CASE -->
+<section class="slide" data-steps="3" data-note="Speaker: Aleyna. Every case is asked in all three conditions, so we can compare A and C case by case. Each square is one case. In Turkish, 17 cases are correct in A but wrong in C; only 1 goes the other way. In English the change goes both ways: 6 versus 9. We did not run a significance test; we report the differences as case counts. Source: reports/paired.csv.">
+  <p class="ey">Case by case · Qwen-7B · A vs C</p>
+  <h2>In Turkish the change goes one way: 17 to 1</h2>
+  <div style="margin-top:36px">
+    <span class="lg"><b style="background:#14213D"></b>correct in both</span>
+    <span class="lg"><b style="background:#D9692A"></b>correct only in A</span>
+    <span class="lg"><b style="background:#2F6DB5"></b>correct only in C</span>
+    <span class="lg"><b style="background:#D8CFBD"></b>wrong in both</span>
+  </div>
+  <div class="row" style="margin-top:34px;gap:80px">
+    <div data-s="1" style="flex:1">
+      <h3 style="margin-bottom:18px">Turkish</h3>
+      <div class="cells" data-grid="16,17,1,16"></div>
+      <p class="sm" style="margin-top:20px"><b class="tr" style="font-size:40px">17</b> correct only in A · <b style="font-size:40px;color:var(--en)">1</b> correct only in C</p>
+    </div>
+    <div data-s="2" style="flex:1">
+      <h3 style="margin-bottom:18px">English</h3>
+      <div class="cells" data-grid="28,6,9,7"></div>
+      <p class="sm" style="margin-top:20px"><b class="tr" style="font-size:40px">6</b> correct only in A · <b style="font-size:40px;color:var(--en)">9</b> correct only in C</p>
+    </div>
+  </div>
+  <p class="hand" data-s="3" style="margin-top:40px">Same cases, same model; only the sentence structure changes.</p>
+</section>
+
+<!-- 11 ERROR CATEGORIES -->
+<section class="slide" data-steps="5" data-note="Speaker: Miray. Since we know the correct label and the model’s answer, every wrong answer gets a category automatically. Reversal: the answer is before/after and the model wrote the opposite. Guessing: the answer is cannot be determined, but the model still wrote before or after. Over-caution: the model wrote cannot be determined although the answer follows. Invalid: no label. Most of Qwen’s Turkish drop comes from reversals: 4 in A, 15 in B, 16 in C. In English: 6, 2, 3.">
+  <p class="ey">Error analysis</p>
+  <h2>Every wrong answer falls into one of four categories</h2>
+  <div class="row" style="margin-top:44px;gap:24px">
+    <div class="card" data-s="1" style="flex:1"><h3>Reversal</h3><p class="sm" style="margin-top:8px">Correct is <b>after</b>, the model says <b>before</b> (or vice versa).</p></div>
+    <div class="card" data-s="2" style="flex:1"><h3>Guessing</h3><p class="sm" style="margin-top:8px">Correct is <b>cannot be determined</b>, the model says before/after.</p></div>
+    <div class="card" data-s="3" style="flex:1"><h3>Over-caution</h3><p class="sm" style="margin-top:8px">Says <b>cannot be determined</b> although the answer follows.</p></div>
+    <div class="card" data-s="4" style="flex:1"><h3>Invalid</h3><p class="sm" style="margin-top:8px">No label in the answer, or a full sentence.</p></div>
+  </div>
+  <div data-s="5" style="margin-top:50px">
+    <p class="sm" style="margin-bottom:18px"><b>Qwen-7B reversals</b> (out of 50 texts, reports/errors.csv)</p>
+    <div class="col" style="gap:14px">
+      <div class="row" style="align-items:center;gap:20px"><p class="sm" style="width:220px">Turkish A</p><div style="height:40px;width:calc(4 * 48px);background:var(--tr);border-radius:6px"></div><b style="font-size:30px">4</b></div>
+      <div class="row" style="align-items:center;gap:20px"><p class="sm" style="width:220px">Turkish B</p><div style="height:40px;width:calc(15 * 48px);background:var(--tr);border-radius:6px"></div><b style="font-size:30px">15</b></div>
+      <div class="row" style="align-items:center;gap:20px"><p class="sm" style="width:220px">Turkish C</p><div style="height:40px;width:calc(16 * 48px);background:var(--tr);border-radius:6px"></div><b style="font-size:30px">16</b></div>
+      <div class="row" style="align-items:center;gap:20px"><p class="sm" style="width:220px">English A/B/C</p><div style="height:40px;width:calc(6 * 48px);background:var(--en);border-radius:6px"></div><b style="font-size:30px">6 · 2 · 3</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 COLLAPSE -->
+<section class="slide" data-steps="5" data-note="Speaker: Miray. Aleyna caught this finding during review. Each strip is the 50 answers in one condition, coloured by the label the model wrote. In Turkish, ‘önce’ (before) appears 27 times in A, 46 in B and 48 in C. In English, ‘before’ appears 15, 17 and 27 times. All Turkish reversals go the same way: the answer is ‘after’ but the model says ‘before’. A model reading the structure backwards would be expected to make errors in both directions. In B the sentence contains ‘sonra’ (after), yet the model still says ‘önce’, so it is not just copying the word. We don’t know why; we only see the pattern. Source: reports/answer_labels.csv.">
+  <p class="ey">Key finding · labels written by Qwen-7B</p>
+  <h2>The model isn’t reading backwards — it seems to collapse to “before”</h2>
+  <div style="margin-top:28px">
+    <span class="lg"><b style="background:var(--once)"></b>önce (before)</span>
+    <span class="lg"><b style="background:var(--sonra)"></b>sonra (after)</span>
+    <span class="lg"><b style="background:var(--bel)"></b>belirlenemez (cannot be determined)</span>
+  </div>
+  <div class="col" style="margin-top:28px;gap:22px">
+    <div class="row" data-s="1" style="align-items:center;gap:28px"><p class="sm" style="width:230px"><b>TR · A</b></p><div class="strip" style="flex:1" data-strip="27,16,7"></div><p style="width:220px;font-size:30px"><b>27</b> before</p></div>
+    <div class="row" data-s="2" style="align-items:center;gap:28px"><p class="sm" style="width:230px"><b>TR · B</b></p><div class="strip" style="flex:1" data-strip="46,2,2"></div><p style="width:220px;font-size:30px"><b class="tr">46</b> before</p></div>
+    <div class="row" data-s="3" style="align-items:center;gap:28px"><p class="sm" style="width:230px"><b>TR · C</b></p><div class="strip" style="flex:1" data-strip="48,1,1"></div><p style="width:220px;font-size:30px"><b class="tr">48</b> before</p></div>
+    <div class="row" data-s="4" style="align-items:center;gap:28px"><p class="sm" style="width:230px;color:var(--en)"><b>EN · A</b></p><div class="strip" style="flex:1" data-strip="15,27,8"></div><p style="width:220px;font-size:30px"><b class="en">15</b> before</p></div>
+  </div>
+  <div class="row" data-s="5" style="margin-top:34px;gap:28px">
+    <div class="card" style="flex:1;padding:22px 30px"><p class="sm"><b>All</b> Turkish reversals go after → before. English has both directions (6 and 5); “before” is 17 in B and 27 in C.</p></div>
+    <div class="card" style="flex:1;padding:22px 30px"><p class="sm">In B the sentence says “sonra” (after), yet the model answers “önce”: it isn’t just copying the word.</p></div>
+  </div>
+</section>
+
+<!-- 13 ERROR EXAMPLE -->
+<section class="slide" data-steps="5" data-note="Speaker: Miray. This example comes from the cases sampled at random with a fixed seed (V040-tr-C). There are four clues. Question: did Zeynep arrive before or after Mert? Two clues have to be chained: Mert before Ece, Ece before Zeynep, so Zeynep arrived after. Zeynep is always mentioned first in the sentences, but she is actually among the last to arrive. Qwen answers ‘önce’ (before).">
+  <p class="ey">An error example · Qwen-7B · Turkish C (V040)</p>
+  <h2>Mentioned first, arrived last</h2>
+  <div class="row" style="margin-top:44px;gap:56px;align-items:flex-start">
+    <div class="page" style="width:880px" data-s="1">
+      <p class="clue" style="font-size:34px">Deniz gelmeden önce Cem geldi.</p>
+      <p class="clue" style="font-size:34px"><b style="color:var(--trd)">Zeynep</b> gelmeden önce Cem geldi.</p>
+      <p class="clue" style="font-size:34px"><span class="mark">Ece gelmeden önce Mert geldi.</span></p>
+      <p class="clue" style="font-size:34px"><span class="mark"><b style="color:var(--trd)">Zeynep</b> gelmeden önce Ece geldi.</span></p>
+      <p class="q" data-s="2">Soru: Zeynep, Mert’ten önce mi geldi, sonra mı?</p>
+      <p class="sm" data-s="2" style="color:#8A8F9C">(Did Zeynep arrive before or after Mert?)</p>
+    </div>
+    <div class="col" style="flex:1;gap:40px;padding-top:10px">
+      <div data-s="3"><p class="sm" style="margin-bottom:14px">The two highlighted clues form a chain:</p>
+        <div class="tl"><span class="chip">Mert</span><span class="arr">→</span><span class="chip">Ece</span><span class="arr">→</span><span class="chip hl">Zeynep</span></div></div>
+      <div data-s="4" class="row" style="align-items:center;gap:24px"><p class="sm" style="width:220px">Correct answer</p><span class="stamp ok">sonra</span><p class="sm">(after)</p></div>
+      <div data-s="5" class="row" style="align-items:center;gap:24px"><p class="sm" style="width:220px">Qwen’s answer</p><span class="stamp">önce ✗</span><p class="sm">(before)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 HYPOTHESES -->
+<section class="slide" data-steps="4" data-note="Speaker: Miray. H1 and H2 are supported for Qwen: they predicted an accuracy difference and there is one, but the mechanism looks like a collapse to ‘before’. We could not test H3: Kumru cannot do the task, so its lack of differences does not mean robustness. H4 is supported for both models; guessing is the most frequent error category.">
+  <p class="ey">Hypotheses</p>
+  <h2>Our four expectations before the experiment</h2>
+  <table class="t" style="margin-top:44px">
+    <tr><th style="width:700px">Hypothesis</th><th style="width:340px">Result</th><th>Why</th></tr>
+    <tr data-s="1"><td><b>H1</b> In Turkish, accuracy is highest in A and lowest in C</td><td><span class="pill p-yes">Supported for Qwen</span></td><td>33 → 21 → 17. No difference for Kumru.</td></tr>
+    <tr data-s="2"><td><b>H2</b> The difference between conditions is larger in Turkish than in English</td><td><span class="pill p-yes">Supported for Qwen</span></td><td>TR A→C −16, EN +3.</td></tr>
+    <tr data-s="3"><td><b>H3</b> The Turkish-adapted model shows smaller differences between structures</td><td><span class="pill p-no">Not testable</span></td><td>Kumru always says “önce” and has no valid English answers.</td></tr>
+    <tr data-s="4"><td><b>H4</b> Models often guess on “cannot be determined” cases</td><td><span class="pill p-yes">Supported</span></td><td>Qwen 67 of 96, Kumru 40 of 48.</td></tr>
+  </table>
+</section>
+
+<!-- 15 IMPROVEMENT -->
+<section class="slide" data-steps="4" data-note="Speaker: Miray. Based on the error analysis, we asked the model to write the arrival order before answering (at most 150 tokens, the last line was scored). Accuracy dropped in all six groups. In English, most of the drop comes from formatting problems: the model was cut off at the 150-token limit while explaining. In Turkish, more than half of the drop comes from valid but wrong answers; the ‘before’ tendency remains. We did not change the setting after seeing the result and report it as a limitation. Source: reports/improvement.md.">
+  <p class="ey">Improvement study</p>
+  <h2>“Write the order first” did not help</h2>
+  <div class="page" data-s="1" style="margin-top:36px;padding:24px 40px">
+    <p style="font-size:28px;color:var(--ink)">“…First write the order in which the people arrived; mark those whose order is unknown. <b>On the last line, write only the answer</b>: before, after, or cannot be determined.”</p>
+  </div>
+  <div class="row" style="margin-top:36px;gap:60px;align-items:flex-start">
+    <div style="flex:1.2">
+      <p class="sm" style="margin-bottom:14px"><b>Qwen-7B correct answers</b> · <span style="color:#8A8F9C">grey = original run</span> · coloured = with the new instruction</p>
+      <div class="col" style="gap:12px">
+        <div data-s="2" class="row" style="align-items:center;gap:16px"><p class="sm" style="width:110px">TR · A</p><div style="position:relative;width:740px;height:34px"><div style="position:absolute;inset:0 auto 0 0;width:calc(33*14.8px);background:#D8CFBD;border-radius:5px"></div><div style="position:absolute;inset:0 auto 0 0;width:calc(18*14.8px);background:var(--tr);border-radius:5px"></div></div><p class="sm" style="width:120px">33 → <b>18</b></p></div>
+        <div data-s="2" class="row" style="align-items:center;gap:16px"><p class="sm" style="width:110px">TR · B</p><div style="position:relative;width:740px;height:34px"><div style="position:absolute;inset:0 auto 0 0;width:calc(21*14.8px);background:#D8CFBD;border-radius:5px"></div><div style="position:absolute;inset:0 auto 0 0;width:calc(7*14.8px);background:var(--tr);border-radius:5px"></div></div><p class="sm" style="width:120px">21 → <b>7</b></p></div>
+        <div data-s="2" class="row" style="align-items:center;gap:16px"><p class="sm" style="width:110px">TR · C</p><div style="position:relative;width:740px;height:34px"><div style="position:absolute;inset:0 auto 0 0;width:calc(17*14.8px);background:#D8CFBD;border-radius:5px"></div><div style="position:absolute;inset:0 auto 0 0;width:calc(15*14.8px);background:var(--tr);border-radius:5px"></div></div><p class="sm" style="width:120px">17 → <b>15</b></p></div>
+        <div data-s="3" class="row" style="align-items:center;gap:16px"><p class="sm" style="width:110px">EN · A</p><div style="position:relative;width:740px;height:34px"><div style="position:absolute;inset:0 auto 0 0;width:calc(34*14.8px);background:#D8CFBD;border-radius:5px"></div><div style="position:absolute;inset:0 auto 0 0;width:calc(23*14.8px);background:var(--en);border-radius:5px"></div></div><p class="sm" style="width:120px">34 → <b>23</b></p></div>
+        <div data-s="3" class="row" style="align-items:center;gap:16px"><p class="sm" style="width:110px">EN · B</p><div style="position:relative;width:740px;height:34px"><div style="position:absolute;inset:0 auto 0 0;width:calc(30*14.8px);background:#D8CFBD;border-radius:5px"></div><div style="position:absolute;inset:0 auto 0 0;width:calc(9*14.8px);background:var(--en);border-radius:5px"></div></div><p class="sm" style="width:120px">30 → <b>9</b></p></div>
+        <div data-s="3" class="row" style="align-items:center;gap:16px"><p class="sm" style="width:110px">EN · C</p><div style="position:relative;width:740px;height:34px"><div style="position:absolute;inset:0 auto 0 0;width:calc(37*14.8px);background:#D8CFBD;border-radius:5px"></div><div style="position:absolute;inset:0 auto 0 0;width:calc(14*14.8px);background:var(--en);border-radius:5px"></div></div><p class="sm" style="width:120px">37 → <b>14</b></p></div>
+      </div>
+    </div>
+    <div class="col" data-s="4" style="flex:0.8;gap:18px">
+      <div class="card" style="padding:22px 28px"><h3>138 / 300 invalid</h3><p class="sm" style="margin-top:6px">In English, most were cut off at the 150-token limit.</p></div>
+      <div class="card" style="padding:22px 28px"><h3>“Before” persists in Turkish</h3><p class="sm" style="margin-top:6px">More than half of the drop comes from valid but wrong answers.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 MAIN FINDING -->
+<section class="slide dark" data-steps="2" data-note="Speakers: both. The answer to our research question is yes: for Qwen-7B, accuracy drops when the Turkish structure changes (33, 21, 17), but not in English. How it drops also matters: with the two converb constructions, the model answers ‘before’ to almost every question.">
+  <p class="ey">Conclusion</p>
+  <h2 style="font-size:76px;width:1600px;margin-top:40px" data-s="1">When the same order is told with a different Turkish structure, accuracy changes:<br><span style="color:#F4D35E">33 → 21 → 17</span></h2>
+  <p data-s="2" style="font-size:44px;color:#C9D3E3;width:1500px;margin-top:60px;line-height:1.35">But the drop doesn’t seem to come from reading the structure backwards — it looks like a <span style="color:#F6F1E6;font-weight:700">collapse to the label “before”</span> with converb constructions.</p>
+</section>
+
+<!-- 17 LIMITATIONS -->
+<section class="slide" data-steps="0" data-note="Speakers: both. We kept the scope narrow on purpose and tested a single variable: grammatical structure. One verb and one scenario, three structures, 50 cases with no significance test, two small models of different sizes, a strict format rule and a single run. Larger models or other structures may behave differently.">
+  <p class="ey">Limitations</p>
+  <h2>Keep in mind when reading the results</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:56px">
+    <div class="card"><h3>One verb, one scenario</h3><p class="sm" style="margin-top:8px">Only “gelmek” (to arrive) at a lab.</p></div>
+    <div class="card"><h3>Three structures</h3><p class="sm" style="margin-top:8px">“-ince”, “-ip” and dates are out of scope.</p></div>
+    <div class="card"><h3>50 cases</h3><p class="sm" style="margin-top:8px">Differences as case counts; no significance test.</p></div>
+    <div class="card"><h3>Two small models</h3><p class="sm" style="margin-top:8px">2B and 7B; Qwen ran in 4-bit.</p></div>
+    <div class="card"><h3>Strict format rule</h3><p class="sm" style="margin-top:8px">Kumru’s English result shows instruction-following, not reasoning.</p></div>
+    <div class="card"><h3>Single run</h3><p class="sm" style="margin-top:8px">Greedy decoding, one prompt format.</p></div>
+  </div>
+</section>
+
+<!-- 18 THANK YOU -->
+<section class="slide dark" data-steps="0" data-note="Speakers: both. Every number in the repository comes from the reports/ files and can be reproduced with the code. Thank you.">
+  <p class="ey">Thank you</p>
+  <h1 style="margin-top:40px">Questions?</h1>
+  <div class="tl" style="margin-top:70px">
+    <span class="chip" style="background:#F6F1E6;color:#14213D">Ece</span><span class="arr" style="color:#C9D3E3">→</span>
+    <span class="chip" style="background:#F6F1E6;color:#14213D">Kaan</span><span class="arr" style="color:#C9D3E3">→</span>
+    <span class="chip hl">Zeynep</span><span class="hand" style="color:#F4D35E;margin-left:30px">answer: after ✓</span>
+  </div>
+  <div style="position:absolute;left:128px;bottom:110px">
+    <p class="sm" style="color:#9FB0CC;margin-bottom:10px">Code, test set, raw answers, tables and report</p>
+    <p style="font-size:34px;color:#F4D35E">github.com/aleynabagci/turkish-temporal-constructions-llm</p>
+    <p class="sm" style="color:#9FB0CC;margin-top:26px">Aleyna Bağcı · Miray Altunel · SEC 401.2 Artificial Intelligence</p>
+  </div>
+</section>
+
+</div></div>
+
+<div id="notes"></div>
+<div id="help">← → navigate · N notes · F full screen</div>
+<div id="nav">
+  <button id="bFirst" title="First">⏮</button>
+  <button id="bPrev" title="Back">◀</button>
+  <span id="pos"></span>
+  <button id="bNext" title="Next">▶</button>
+  <button id="bLast" title="Last">⏭</button>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var cur=0, step=0;
+  // grids and strips
+  var gridCols=['#14213D','#D9692A','#2F6DB5','#D8CFBD'];
+  [].forEach.call(document.querySelectorAll('[data-grid]'),function(el){
+    el.getAttribute('data-grid').split(',').forEach(function(n,k){
+      for(var i=0;i<+n;i++){var c=document.createElement('i');c.style.background=gridCols[k];el.appendChild(c);}
+    });
+  });
+  var stripCols=['#14213D','#8FA9CF','#D8CFBD'];
+  [].forEach.call(document.querySelectorAll('[data-strip]'),function(el){
+    el.getAttribute('data-strip').split(',').forEach(function(n,k){
+      for(var i=0;i<+n;i++){var c=document.createElement('i');c.style.background=stripCols[k];el.appendChild(c);}
+    });
+  });
+  // footers
+  slides.forEach(function(s,i){
+    var f=document.createElement('div');f.className='foot';
+    f.textContent='Same order, different structure · '+(i+1)+' / '+slides.length;
+    if(i>0) s.appendChild(f);
+  });
+  function maxStep(s){return +(s.getAttribute('data-steps')||0);}
+  function fit(){
+    var k=Math.min(window.innerWidth/1920,window.innerHeight/1080);
+    stage.style.transform='scale('+k+')';
+  }
+  function render(){
+    slides.forEach(function(s,i){s.classList.toggle('cur',i===cur);});
+    var s=slides[cur];
+    [].forEach.call(s.querySelectorAll('[data-s]'),function(el){
+      el.classList.toggle('on',step>=+el.getAttribute('data-s'));
+    });
+    // solver slide: strike invalid orderings at step 3, show results at step 4
+    [].forEach.call(s.querySelectorAll('.perm'),function(el){
+      var bad=el.getAttribute('data-k')==='x';
+      el.classList.toggle('x',bad&&step>=3);
+      el.classList.toggle('dim',bad&&step>=4);
+      var r=el.querySelector('.res'); if(r) r.style.opacity=step>=4?1:0;
+    });
+    document.getElementById('pos').textContent=(cur+1)+'.'+step+' / '+slides.length;
+    var n=document.getElementById('notes');
+    n.innerHTML='<b>'+(cur+1)+'. slide · step '+step+'/'+maxStep(s)+'</b><br>'+(s.getAttribute('data-note')||'');
+    var h='#'+(cur+1)+'.'+step;
+    if(location.hash!==h) history.replaceState(null,'',h);
+  }
+  function go(i,st){cur=Math.max(0,Math.min(slides.length-1,i));step=Math.max(0,Math.min(maxStep(slides[cur]),st));render();}
+  function next(){ if(step<maxStep(slides[cur])) go(cur,step+1); else if(cur<slides.length-1) go(cur+1,0); }
+  function prev(){ if(step>0) go(cur,step-1); else if(cur>0) go(cur-1,maxStep(slides[cur-1])); }
+  document.getElementById('bNext').onclick=next;
+  document.getElementById('bPrev').onclick=prev;
+  document.getElementById('bFirst').onclick=function(){go(0,0)};
+  document.getElementById('bLast').onclick=function(){go(slides.length-1,maxStep(slides[slides.length-1]))};
+  stage.addEventListener('click',next);
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();prev();}
+    else if(e.key==='Home'){go(0,0);}
+    else if(e.key==='End'){go(slides.length-1,0);}
+    else if(e.key==='n'||e.key==='N'){document.getElementById('notes').classList.toggle('show');}
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();} else {document.exitFullscreen&&document.exitFullscreen();} }
+  });
+  function fromHash(){
+    var m=(location.hash||'').match(/^#(\d+)(?:\.(\d+))?$/);
+    if(m) go(+m[1]-1,+(m[2]||0)); else go(0,0);
+  }
+  window.addEventListener('resize',fit);
+  window.addEventListener('hashchange',fromHash);
+  fit(); fromHash();
+})();
+</script>
+</body>
+</html>
