@@ -21,9 +21,10 @@ Birkaç kişinin laboratuvara geliş sırasını ipuçlarıyla verip iki kişi a
 sıralamaları deneyen bir program üretti. İki açık modeli (Kumru-2B ve Qwen2.5-7B-Instruct)
 300 metinde çalıştırıp cevapları otomatik puanladık. Qwen-7B'nin Türkçe doğruluğu "-den önce"
 koşulunda 33/50 iken "-dikten sonra" koşulunda 21/50'ye, "-meden önce" koşulunda 17/50'ye
-düşüyor; İngilizcede böyle bir düşüş yok (34, 30, 37). Türkçedeki düşüş, modelin zarf-fiil
-yapılarında neredeyse her soruya "önce" yazmasından geliyor; Kumru-2B ise Türkçede yalnızca
-"önce" yazıyor ve İngilizce cevaplarının hiçbiri geçerli değil.
+düşüyor; İngilizcede böyle bir düşüş yok (34, 30, 37). Türkçedeki düşüş, yapıyı ters okumaktan
+çok zarf-fiil yapılarında "önce" etiketine çökme gibi görünüyor: model bu iki koşulda neredeyse
+her soruya "önce" yazıyor. Kumru-2B ise geçerli Türkçe cevaplarının hepsinde "önce" yazıyor ve
+İngilizce cevaplarının hiçbiri geçerli değil.
 
 ## İlgili çalışmalar
 
@@ -379,12 +380,13 @@ Bütün ayarlar (seed, isimler, etiketler, kotalar, şablonlar, modeller, üreti
 | `03_scoring.ipynb` | Puanlama kuralını elle yazılmış örneklerle sınar | – |
 | `04_run_models_colab.ipynb` | Modelleri çalıştırır (yalnızca Colab) | `data/responses/` |
 | `05_pilot.ipynb` | Pilot cevaplarını puanlar ve okur (rapor: `reports/pilot.md`) | – |
-| `06_results.ipynb` | Puanlama, sonuç tabloları, Şekil 1 | `data/scored/`, `reports/*.csv`, `figures/` |
-| `07_errors.ipynb` | Hata kategorileri, değişen vakalar, Şekil 2 | `reports/errors.*`, `reports/flips.csv` |
-| `08_improvement.ipynb` | İyileştirme metinleri ve karşılaştırma | `reports/improvement.*` |
+| `06_results.ipynb` | Puanlama, sonuç tabloları, Şekil 1 | `data/scored/full_scored.jsonl`, `reports/results.csv`, `reports/label_distribution.csv`, `reports/paired.csv`, `figures/fig1_dogruluk.png` |
+| `07_errors.ipynb` | Hata kategorileri, değişen vakalar, yazılan etiketler, Şekil 2 | `reports/errors.csv`, `reports/flips.csv`, `reports/answer_labels.csv`, `figures/fig2_hatalar.png` |
+| `08_improvement.ipynb` | İyileştirme metinleri, son satırdan puanlama, karşılaştırma | `data/prompts/improve_prompts.jsonl`, `data/scored/improve_scored.jsonl`, `reports/improvement.csv`, `reports/improvement_labels.csv` |
 
-Model cevapları repoda olduğu için 01–03 ve 05–08 Colab'a gitmeden bilgisayarda yeniden
-çalıştırılabilir. Aynı seed ile vaka ve metin dosyaları bayt bayt aynı çıkar.
+Yorumlar (`reports/errors.md`, `reports/improvement.md`) notebook çıktısı değildir; tablolara
+bakılarak elle yazılmıştır. Model cevapları repoda olduğu için 01–03 ve 05–08 Colab'a gitmeden
+bilgisayarda yeniden çalıştırılabilir. Aynı seed ile vaka ve metin dosyaları bayt bayt aynı çıkar.
 
 **Colab adımları (modelleri yeniden çalıştırmak için).**
 
