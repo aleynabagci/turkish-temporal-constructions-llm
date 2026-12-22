@@ -273,11 +273,11 @@ table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);
 </section>
 
 <!-- 9 MAIN CHART -->
-<section class="slide" data-steps="4" data-note="Speaker: Aleyna. The main result. In Turkish, Qwen gets 33 correct in A, 21 in B and 17 in C. In English there is no such drop: 34, 30, 37. The dashed line is the baseline: a model that always writes the same label gets 17/50. Turkish C sits exactly on it. Kumru stays below the baseline in Turkish (16, 14, 15), and all of its English answers are invalid. Source: reports/results.csv.">
+<section class="slide" data-steps="4" data-note="Speaker: Aleyna. The main result. In Turkish, Qwen gets 33 correct in A, 21 in B and 17 in C. In English there is no such drop: 34, 30, 37. The dashed line is the baseline: a model that always writes the same label gets at most 17/50. Turkish C sits exactly on it. Kumru stays below the baseline in Turkish (16, 14, 15), and all of its English answers are invalid. Source: reports/results.csv.">
   <p class="ey">Main result · correct answers (out of 50)</p>
   <h2>Qwen-7B drops in Turkish, but not in English</h2>
   <div class="row" style="margin-top:20px;gap:40px;align-items:flex-start">
-    <svg width="1120" height="660" viewBox="0 0 1120 660" aria-label="Qwen-7B accuracy chart: Turkish 33, 21, 17; English 34, 30, 37; baseline 17">
+    <svg width="1120" height="660" viewBox="0 0 1120 660" aria-label="Qwen-7B accuracy chart: Turkish 33, 21, 17; English 34, 30, 37; baseline at most 17">
       <g font-family="Inter" font-size="26" fill="#14213D">
         <line x1="70" y1="580" x2="1100" y2="580" stroke="#14213D" stroke-width="3"/>
         <g data-s="1"><rect x="90" y="18" width="30" height="30" fill="#D9692A"/><text x="132" y="43">Turkish</text></g>
@@ -293,14 +293,14 @@ table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);
           <text data-s="2" x="330" y="225">34</text><text data-s="2" x="660" y="265">30</text><text data-s="2" x="990" y="195">37</text>
         </g>
         <g data-s="3"><line x1="70" y1="410" x2="1100" y2="410" stroke="#14213D" stroke-width="3" stroke-dasharray="14 10"/>
-        </g><g data-s="3"><line x1="500" y1="33" x2="560" y2="33" stroke="#14213D" stroke-width="3" stroke-dasharray="14 10"/><text x="575" y="43" font-size="26">baseline: always the same label = 17</text></g>
+        </g><g data-s="3"><line x1="460" y1="33" x2="520" y2="33" stroke="#14213D" stroke-width="3" stroke-dasharray="14 10"/><text x="535" y="43" font-size="26">baseline: always the same label = at most 17</text></g>
         <text x="255" y="625" text-anchor="middle">A · -den önce</text>
         <text x="585" y="625" text-anchor="middle">B · -dikten sonra</text>
         <text x="915" y="625" text-anchor="middle">C · -meden önce</text>
       </g>
     </svg>
     <div class="col" style="flex:1;margin-top:70px">
-      <div class="card" data-s="3"><h3>Turkish C = baseline</h3><p style="margin-top:8px">17/50: the score of a model that always gives the same answer.</p></div>
+      <div class="card" data-s="3"><h3>Turkish C = baseline</h3><p style="margin-top:8px">17/50: the most a model that always gives the same answer can get.</p></div>
       <div class="card" data-s="4"><h3>Kumru-2B</h3><p style="margin-top:8px">TR 16 · 14 · 15, below the baseline. EN 0 · 0 · 0: every answer is invalid.</p></div>
     </div>
   </div>
