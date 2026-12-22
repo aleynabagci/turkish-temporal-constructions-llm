@@ -253,7 +253,7 @@ table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);
 </section>
 
 <!-- 8 MODELS AND SCORING -->
-<section class="slide" data-steps="1" data-note="Speaker: Aleyna. Two open models: one adapted to Turkish (Kumru-2B) and one multilingual (Qwen2.5-7B-Instruct). The size gap is large, which we keep in mind. Greedy decoding, at most 20 tokens, fixed model revisions. Scoring is strict: an answer is valid only if it is a single label; an ‘Answer:’ prefix and punctuation are allowed. A full sentence or a repeated clue is invalid and counts as wrong.">
+<section class="slide" data-steps="0" data-note="Speaker: Aleyna. Two open models: one adapted to Turkish (Kumru-2B) and one multilingual (Qwen2.5-7B-Instruct). The size gap is large, which we keep in mind. Greedy decoding, at most 20 tokens, fixed model revisions. Scoring is strict: an answer is valid only if it is a single label; an ‘Answer:’ prefix and punctuation are allowed. A full sentence or a repeated clue is invalid and counts as wrong.">
   <p class="ey">Models and scoring</p>
   <h2>Two open models, one strict rule</h2>
   <div class="row" style="margin-top:48px">
@@ -261,7 +261,7 @@ table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);
     <div class="card" style="flex:1"><h3>Qwen2.5-7B-Instruct</h3><p style="margin-top:10px">Qwen · <b>multilingual</b> · 7B · 4-bit</p></div>
   </div>
   <p class="sm" style="margin-top:18px">Greedy decoding · at most 20 tokens · fixed model revision · Colab T4 · identical answers on a second run</p>
-  <div data-s="1" style="margin-top:40px">
+  <div style="margin-top:40px">
     <p class="sm" style="margin-bottom:14px"><b>Scoring:</b> an answer is valid only if it is a single label. Invalid = wrong; accuracy = correct / 50. <span class="hand" style="font-size:32px">(examples of the rule)</span></p>
     <div class="row" style="gap:20px">
       <div class="card" style="flex:1;padding:22px 28px"><p style="font-size:28px;color:var(--ink)">“sonra”</p><p class="sm" style="color:var(--ok)"><b>✓ valid</b></p></div>
@@ -307,7 +307,7 @@ table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);
 </section>
 
 <!-- 10 CASE BY CASE -->
-<section class="slide" data-steps="1" data-note="Speaker: Aleyna. Every case is asked in all three conditions, so we can compare A and C case by case. Each square is one case. In Turkish, 17 cases are correct in A but wrong in C; only 1 goes the other way. In English the change goes both ways: 6 versus 9. We did not run a significance test; we report the differences as case counts. Source: reports/paired.csv.">
+<section class="slide" data-steps="0" data-note="Speaker: Aleyna. Every case is asked in all three conditions, so we can compare A and C case by case. Each square is one case. In Turkish, 17 cases are correct in A but wrong in C; only 1 goes the other way. In English the change goes both ways: 6 versus 9. We did not run a significance test; we report the differences as case counts. Source: reports/paired.csv.">
   <p class="ey">Case by case · Qwen-7B · A vs C</p>
   <h2>In Turkish the change goes one way: 17 to 1</h2>
   <div style="margin-top:36px">
@@ -322,17 +322,17 @@ table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);
       <div class="cells" data-grid="16,17,1,16"></div>
       <p class="sm" style="margin-top:20px"><b class="tr" style="font-size:40px">17</b> correct only in A · <b style="font-size:40px;color:var(--en)">1</b> correct only in C</p>
     </div>
-    <div data-s="1" style="flex:1">
+    <div style="flex:1">
       <h3 style="margin-bottom:18px">English</h3>
       <div class="cells" data-grid="28,6,9,7"></div>
       <p class="sm" style="margin-top:20px"><b class="tr" style="font-size:40px">6</b> correct only in A · <b style="font-size:40px;color:var(--en)">9</b> correct only in C</p>
     </div>
   </div>
-  <p class="hand" data-s="1" style="margin-top:40px">Same cases, same model; only the sentence structure changes.</p>
+  <p class="hand" style="margin-top:40px">Same cases, same model; only the sentence structure changes.</p>
 </section>
 
 <!-- 11 ERROR CATEGORIES -->
-<section class="slide" data-steps="1" data-note="Speaker: Miray. Since we know the correct label and the model’s answer, every wrong answer gets a category automatically. Reversal: the answer is before/after and the model wrote the opposite. Guessing: the answer is cannot be determined, but the model still wrote before or after. Over-caution: the model wrote cannot be determined although the answer follows. Invalid: no label. Most of Qwen’s Turkish drop comes from reversals: 4 in A, 15 in B, 16 in C. In English: 6, 2, 3.">
+<section class="slide" data-steps="0" data-note="Speaker: Miray. Since we know the correct label and the model’s answer, every wrong answer gets a category automatically. Reversal: the answer is before/after and the model wrote the opposite. Guessing: the answer is cannot be determined, but the model still wrote before or after. Over-caution: the model wrote cannot be determined although the answer follows. Invalid: no label. Most of Qwen’s Turkish drop comes from reversals: 4 in A, 15 in B, 16 in C. In English: 6, 2, 3.">
   <p class="ey">Error analysis</p>
   <h2>Every wrong answer falls into one of four categories</h2>
   <div class="row" style="margin-top:44px;gap:24px">
@@ -341,7 +341,7 @@ table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);
     <div class="card" style="flex:1"><h3>Over-caution</h3><p class="sm" style="margin-top:8px">Says <b>cannot be determined</b> although the answer follows.</p></div>
     <div class="card" style="flex:1"><h3>Invalid</h3><p class="sm" style="margin-top:8px">No label in the answer, or a full sentence.</p></div>
   </div>
-  <div data-s="1" style="margin-top:50px">
+  <div style="margin-top:50px">
     <p class="sm" style="margin-bottom:18px"><b>Qwen-7B reversals</b> (out of 50 texts, reports/errors.csv)</p>
     <div class="col" style="gap:14px">
       <div class="row" style="align-items:center;gap:20px"><p class="sm" style="width:220px">Turkish A</p><div style="height:40px;width:calc(4 * 48px);background:var(--tr);border-radius:6px"></div><b style="font-size:30px">4</b></div>
@@ -353,7 +353,7 @@ table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);
 </section>
 
 <!-- 12 COLLAPSE -->
-<section class="slide" data-steps="5" data-note="Speaker: Miray. Aleyna caught this finding during review. Each strip is the 50 answers in one condition, coloured by the label the model wrote. In Turkish, ‘önce’ (before) appears 27 times in A, 46 in B and 48 in C. In English, ‘before’ appears 15, 17 and 27 times. All Turkish reversals go the same way: the answer is ‘after’ but the model says ‘before’. A model reading the structure backwards would be expected to make errors in both directions. In B the sentence contains ‘sonra’ (after), yet the model still says ‘önce’, so it is not just copying the word. We don’t know why; we only see the pattern. Source: reports/answer_labels.csv.">
+<section class="slide" data-steps="0" data-note="Speaker: Miray. Aleyna caught this finding during review. Each strip is the 50 answers in one condition, coloured by the label the model wrote. In Turkish, ‘önce’ (before) appears 27 times in A, 46 in B and 48 in C. In English, ‘before’ appears 15, 17 and 27 times. All Turkish reversals go the same way: the answer is ‘after’ but the model says ‘before’. A model reading the structure backwards would be expected to make errors in both directions. In B the sentence contains ‘sonra’ (after), yet the model still says ‘önce’, so it is not just copying the word. We don’t know why; we only see the pattern. Source: reports/answer_labels.csv.">
   <p class="ey">Key finding · labels written by Qwen-7B</p>
   <h2>The model isn’t reading backwards — it seems to collapse to “before”</h2>
   <div style="margin-top:28px">
@@ -362,19 +362,19 @@ table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);
     <span class="lg"><b style="background:var(--bel)"></b>belirlenemez (cannot be determined)</span>
   </div>
   <div class="col" style="margin-top:28px;gap:22px">
-    <div class="row" data-s="1" style="align-items:center;gap:28px"><p class="sm" style="width:230px"><b>TR · A</b></p><div class="strip" style="flex:1" data-strip="27,16,7"></div><p style="width:220px;font-size:30px"><b>27</b> before</p></div>
-    <div class="row" data-s="2" style="align-items:center;gap:28px"><p class="sm" style="width:230px"><b>TR · B</b></p><div class="strip" style="flex:1" data-strip="46,2,2"></div><p style="width:220px;font-size:30px"><b class="tr">46</b> before</p></div>
-    <div class="row" data-s="3" style="align-items:center;gap:28px"><p class="sm" style="width:230px"><b>TR · C</b></p><div class="strip" style="flex:1" data-strip="48,1,1"></div><p style="width:220px;font-size:30px"><b class="tr">48</b> before</p></div>
-    <div class="row" data-s="4" style="align-items:center;gap:28px"><p class="sm" style="width:230px;color:var(--en)"><b>EN · A</b></p><div class="strip" style="flex:1" data-strip="15,27,8"></div><p style="width:220px;font-size:30px"><b class="en">15</b> before</p></div>
+    <div class="row" style="align-items:center;gap:28px"><p class="sm" style="width:230px"><b>TR · A</b></p><div class="strip" style="flex:1" data-strip="27,16,7"></div><p style="width:220px;font-size:30px"><b>27</b> before</p></div>
+    <div class="row" style="align-items:center;gap:28px"><p class="sm" style="width:230px"><b>TR · B</b></p><div class="strip" style="flex:1" data-strip="46,2,2"></div><p style="width:220px;font-size:30px"><b class="tr">46</b> before</p></div>
+    <div class="row" style="align-items:center;gap:28px"><p class="sm" style="width:230px"><b>TR · C</b></p><div class="strip" style="flex:1" data-strip="48,1,1"></div><p style="width:220px;font-size:30px"><b class="tr">48</b> before</p></div>
+    <div class="row" style="align-items:center;gap:28px"><p class="sm" style="width:230px;color:var(--en)"><b>EN · A</b></p><div class="strip" style="flex:1" data-strip="15,27,8"></div><p style="width:220px;font-size:30px"><b class="en">15</b> before</p></div>
   </div>
-  <div class="row" data-s="5" style="margin-top:34px;gap:28px">
+  <div class="row" style="margin-top:34px;gap:28px">
     <div class="card" style="flex:1;padding:22px 30px"><p class="sm"><b>All</b> Turkish reversals go after → before. English has both directions (6 and 5); “before” is 17 in B and 27 in C.</p></div>
     <div class="card" style="flex:1;padding:22px 30px"><p class="sm">In B the sentence says “sonra” (after), yet the model answers “önce”: it isn’t just copying the word.</p></div>
   </div>
 </section>
 
 <!-- 13 ERROR EXAMPLE -->
-<section class="slide" data-steps="3" data-note="Speaker: Miray. This example comes from the cases sampled at random with a fixed seed (V040-tr-C). There are four clues. Question: did Zeynep arrive before or after Mert? Two clues have to be chained: Mert before Ece, Ece before Zeynep, so Zeynep arrived after. Zeynep is always mentioned first in the sentences, but she is actually among the last to arrive. Qwen answers ‘önce’ (before).">
+<section class="slide" data-steps="1" data-note="Speaker: Miray. This example comes from the cases sampled at random with a fixed seed (V040-tr-C). There are four clues. Question: did Zeynep arrive before or after Mert? Two clues have to be chained: Mert before Ece, Ece before Zeynep, so Zeynep arrived after. Zeynep is always mentioned first in the sentences, but she is actually among the last to arrive. Qwen answers ‘önce’ (before).">
   <p class="ey">An error example · Qwen-7B · Turkish C (V040)</p>
   <h2>Mentioned first, arrived last</h2>
   <div class="row" style="margin-top:44px;gap:56px;align-items:flex-start">
@@ -389,8 +389,8 @@ table.t td{font-size:26px;padding:16px 18px;border-bottom:1px solid var(--line);
     <div class="col" style="flex:1;gap:40px;padding-top:10px">
       <div data-s="1"><p class="sm" style="margin-bottom:14px">The two highlighted clues form a chain:</p>
         <div class="tl"><span class="chip">Mert</span><span class="arr">→</span><span class="chip">Ece</span><span class="arr">→</span><span class="chip hl">Zeynep</span></div></div>
-      <div data-s="2" class="row" style="align-items:center;gap:24px"><p class="sm" style="width:220px">Correct answer</p><span class="stamp ok">sonra</span><p class="sm">(after)</p></div>
-      <div data-s="3" class="row" style="align-items:center;gap:24px"><p class="sm" style="width:220px">Qwen’s answer</p><span class="stamp">önce ✗</span><p class="sm">(before)</p></div>
+      <div data-s="1" class="row" style="align-items:center;gap:24px"><p class="sm" style="width:220px">Correct answer</p><span class="stamp ok">sonra</span><p class="sm">(after)</p></div>
+      <div data-s="1" class="row" style="align-items:center;gap:24px"><p class="sm" style="width:220px">Qwen’s answer</p><span class="stamp">önce ✗</span><p class="sm">(before)</p></div>
     </div>
   </div>
 </section>
