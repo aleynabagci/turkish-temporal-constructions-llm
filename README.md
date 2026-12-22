@@ -352,7 +352,9 @@ hepsinde düştü (`reports/improvement.csv`).
 
 ## Yapay zekâ kullanım beyanı
 
-_(Miray ve Aleyna yazacak.)_
+Bu projede Claude'u (sohbet arayüzü ve Claude Code) kullandık: belge taslakları (plan, aşama raporları, README, sunum), `src/` kodunun, testlerin ve notebook'ların büyük kısmı, ilgili çalışmaların bulunup özetlenmesi ve incelemelerde sayıların veri dosyalarından yeniden hesaplanması.
+
+Tasarım kararlarını (yapılar, modeller, puanlama kuralı, pilot ölçütleri, dondurma) biz verdik. Denklik kontrolünü biz yaptık, modelleri Colab'da kendimiz çalıştırdık; ham cevaplar düzenlenmeden repoda. Her aşamayı öteki üye inceledi ve merge kararını biz verdik. Yapay zekânın hataları bu incelemelerde düzeltildi: örneğin Türkçedeki düşüşün ilk yorumu "yapıyı ters okuma" idi; Aleyna'nın incelemesinde ters çevirmelerin hep sonra → önce yönünde olduğu görülünce yorum "önce" etiketine çökme olarak değiştirildi.
 
 ## Yeniden üretme
 
