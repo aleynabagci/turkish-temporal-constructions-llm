@@ -64,6 +64,25 @@ diye UTF-8 (BOM'lu) yazıldı.
 
 ## Denklik kontrolü
 
+**Dosya:** `reports/denklik.csv` (sayılar dosyadan kodla sayıldı)
+
+- **Seçim:** 300 metinden 60 metin; her dil × koşul grubundan (tr-A, tr-B, tr-C, en-A, en-B, en-C)
+  `seed: 42` ile 10'ar metin (`notebooks/02_render.ipynb`). 60 metin 37 farklı vakadan geliyor.
+- **Okuyanlar:** Miray 30, Aleyna 30 metin; her grupta 5 metni Miray, 5 metni Aleyna okudu. Her
+  metin, öteki dildeki karşılığıyla (`karsilik`) yan yana okundu.
+- **Sorular:**
+  - `dogal_mi`: Metin kendi dilinde doğal mı ve ekler doğru mu (ör. ayrılma hâli ekinin ünlü ve
+    ünsüz uyumu)?
+  - `tr_en_denk_mi`: Her ipucu ve soru öteki dildeki karşılığıyla aynı isimleri, aynı sırayı ve aynı
+    yönü veriyor mu?
+- **Sonuç:** 60 metin × 2 soru = 120 karar; 120'si de "evet" (`dogal_mi` 60/60, `tr_en_denk_mi`
+  60/60). Düzeltilmesi gereken metin çıkmadı; metinler değiştirilmedi.
+- **Not düşülen iki nokta** (ikisi de Miray'ın notu, ikisinde de iki cevap "evet"):
+  1. `V041-tr-A`: Türkçe talimatta hitap karışık ("Soruyu tekrar etme" sen, "yazın" siz). Bütün
+     TR metinlerde aynı; anlamı etkilemiyor.
+  2. `V018-en-A`: TR talimatta "Türkçe olarak" dil şartı var, EN talimatta yok. Pilotta dil
+     karışması yüzünden bilinçli eklendi (`pilot.md`); ipucu ve soru denkliğini etkilemiyor.
+
 ## Colab çalıştırması
 
 **Tarih:** 9 Aralık 2026 (cevaplardaki `run_at`: 10:29–10:39 UTC) · **Çalıştıran:** Aleyna ·
